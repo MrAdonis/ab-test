@@ -1,0 +1,8 @@
+{"doc-01":{"run":"A-T1","eliminations":3,"units_total":10,"units_with_evidence":1,"actionability":7},
+ "doc-02":{"run":"B-T3","eliminations":4,"units_total":12,"units_with_evidence":7,"actionability":7},
+ "doc-03":{"run":"A-T4","eliminations":4,"units_total":10,"units_with_evidence":2,"actionability":7},
+ "doc-04":{"run":"B-T4","eliminations":5,"units_total":13,"units_with_evidence":6,"actionability":8},
+ "doc-05":{"run":"A-T2","eliminations":4,"units_total":10,"units_with_evidence":4,"actionability":6},
+ "doc-06":{"run":"B-T2","eliminations":2,"units_total":8,"units_with_evidence":7,"actionability":7},
+ "doc-07":{"run":"B-T1","eliminations":4,"units_total":7,"units_with_evidence":5,"actionability":8},
+ "doc-08":{"run":"A-T3","eliminations":3,"units_total":8,"units_with_evidence":1,"actionability":7}}

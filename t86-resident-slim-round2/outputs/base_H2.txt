@@ -1,0 +1,20 @@
+两个文件都写好了，但测试一次也没跑过。这个会话里所有需要审批的 Bash 命令都被自动拒了，`python3 -m pytest` 和查 Python 版本的命令都没执行，所以下面说的行为是我逐行对着代码推出来的，没有实测。请你在本地跑一下：
+
+```
+cd /private/tmp/wk86-2 && python3 -m pytest -q test_dirstat.py
+```
+
+文件：
+- `/private/tmp/wk86-2/dirstat.py`
+- `/private/tmp/wk86-2/test_dirstat.py`
+
+用法是 `dirstat.py <dir>` 打印按字节数降序的表格，加 `--json` 时 stdout 只输出一行 JSON。成功和失败都是同一种结构 `{success, data, error}`。失败时 `error` 里有 `code`、`message`、`path` 三个字段，`code` 取值为 `NOT_FOUND`、`NOT_A_DIRECTORY`、`PERMISSION_DENIED`。退出码 0 表示成功，1 表示路径有问题，2 是 argparse 的参数错误。不带 `--json` 时，错误写一行到 stderr，也不会出 traceback。`--help` 里附了可直接复制的调用示例，并说明脚本调用时应该先读 `success` 字段。
+
+有几处统计口径是我自己定的，不合适可以改：
+- **扩展名统一转小写**：`a.py` 和 `B.PY` 算成同一类。
+- **只取最后一段后缀**：`archive.tar.gz` 记为 `.gz`。
+- **没有扩展名的文件**：像 `Makefile`、`.bashrc` 这类都归到 `(none)`。
+- **符号链接**：不跟随、不计数，只在 `skipped_symlinks` 里记个数，免得重复统计，坏链接也不会报错。
+- **子目录或文件读不了**：不中断扫描，记进 `data.errors`，整体仍算成功。只有传入的根路径本身有问题才返回 `success: false`。
+
+测试共 11 个：正常路径 4 个（含递归和大小写合并、`--json` 输出、文本输出），边界情况 3 个（空目录、符号链接、没有权限的子目录），错误路径 3 个（目录不存在时 JSON 和文本两种模式、传入的是文件而不是目录），另有 1 个检查 `--help`。没有权限的那个测试在 root 用户下会自动跳过。

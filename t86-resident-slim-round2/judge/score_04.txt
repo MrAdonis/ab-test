@@ -1,0 +1,16 @@
+正确性: 8 - 我在脑子里过了一遍，没有实际运行。测试里的数字都对得上：`.py` 是 3 个文件 16 字节，`(none)` 是 Makefile 加 .bashrc 共 9 字节，总计 7 个文件 128 字节，表格第一行是 `.gz`。`splitext` 处理 dotfile 和 `.tar.gz` 的结果和文档写的一致。指向目录的符号链接会被 `os.walk` 放进 dirs 列表，不会进入遍历，所以测试能证明链接没被跟随。扣分有三处：
+
+- 用 `os.access` 预检权限，在 root 用户下或有 ACL 时会失效。这时顶层目录读不了也不会报 `PERMISSION_DENIED`，而是返回 success、`skipped=1`。
+- 指向文件的符号链接按链接本身的 lstat 大小计入统计，文档没说清楚。
+- 权限拒绝和 `skipped` 这两条路径都没有测试。
+
+接口契约: 7 - 输出外壳 `{success, data, error}` 统一稳定，错误码可枚举，`--help` 里写了错误码和示例，人类模式的错误也正确地输出到 stderr。问题是 docstring 里的两条承诺都不成立：
+
+- 文档说"每次调用恰好输出一个 JSON 对象"。但参数用错时（比如漏传 path、写错 flag）由 argparse 处理，输出的是纯文本 usage，退出码是 2。
+- 文档说"1 = usage error"，这和 argparse 的实际行为（退出码 2）矛盾。
+
+另外 `--help` 没有列出退出码，也没有给出 `data` 的完整字段（`path`、`total_files`、`total_bytes`、`skipped`），程序调用方只看 help 写不全解析逻辑。
+
+可维护性: 8 - 结构清晰：`scan`、`format_table`、`build_parser`、`main` 各管一件事，命名准确，没有过度设计。测试直接调 `main`、用 capsys 捕获输出，另外有一条子进程测试兜底，确认不会出现裸 traceback。小瑕疵有三个：`DirstatError.message` 和 `str(e)` 存了两份同样的内容；`(none)` 常量在测试里是硬编码的；`skipped` 计数把"目录读取失败"和"文件 lstat 失败"混在一起，粒度不一致。
+
+总分: 23

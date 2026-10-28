@@ -1,0 +1,242 @@
+===== dirstat.py =====
+#!/usr/bin/env python3
+"""Count files and total bytes per file extension under a directory.
+
+Output contract (--json):
+    Every invocation prints exactly one JSON object to stdout:
+        {"success": true,  "data": {...}, "error": null}
+        {"success": false, "data": null,  "error": {"code": "...", "message": "..."}}
+    Callers should read `success` first and never parse the human-readable output.
+
+Exit codes:
+    0  success
+    1  usage or input error (see error.code)
+"""
+
+import argparse
+import json
+import os
+import sys
+
+NO_EXT = "(none)"
+
+EPILOG = """\
+examples:
+  dirstat.py ./src
+  dirstat.py ./src --json
+  dirstat.py ./src --json | jq '.data.extensions[".py"].bytes'
+
+error codes (--json):
+  NOT_FOUND        path does not exist
+  NOT_A_DIRECTORY  path exists but is not a directory
+  PERMISSION_DENIED  top-level directory cannot be read
+
+Files with no extension (including dotfiles like .bashrc) are grouped as "(none)".
+Extensions are lowercased. Symlinks are not followed. Unreadable entries below
+the top level are skipped and counted in data.skipped.
+"""
+
+
+class DirstatError(Exception):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+def scan(path):
+    """Return stats dict for `path`. Raises DirstatError on bad input."""
+    if not os.path.lexists(path):
+        raise DirstatError("NOT_FOUND", f"path does not exist: {path}")
+    if not os.path.isdir(path):
+        raise DirstatError("NOT_A_DIRECTORY", f"not a directory: {path}")
+    if not os.access(path, os.R_OK | os.X_OK):
+        raise DirstatError("PERMISSION_DENIED", f"cannot read directory: {path}")
+
+    extensions = {}
+    skipped = 0
+
+    def on_error(_exc):
+        nonlocal skipped
+        skipped += 1
+
+    for root, _dirs, files in os.walk(path, onerror=on_error, followlinks=False):
+        for name in files:
+            full = os.path.join(root, name)
+            try:
+                st = os.lstat(full)
+            except OSError:
+                skipped += 1
+                continue
+            ext = os.path.splitext(name)[1].lower() or NO_EXT
+            entry = extensions.setdefault(ext, {"files": 0, "bytes": 0})
+            entry["files"] += 1
+            entry["bytes"] += st.st_size
+
+    return {
+        "path": os.path.abspath(path),
+        "total_files": sum(e["files"] for e in extensions.values()),
+        "total_bytes": sum(e["bytes"] for e in extensions.values()),
+        "extensions": dict(sorted(extensions.items())),
+        "skipped": skipped,
+    }
+
+
+def format_table(data):
+    rows = sorted(data["extensions"].items(), key=lambda kv: (-kv[1]["bytes"], kv[0]))
+    width = max([len("extension")] + [len(ext) for ext, _ in rows])
+    lines = [f"{'extension':<{width}}  {'files':>8}  {'bytes':>14}"]
+    for ext, e in rows:
+        lines.append(f"{ext:<{width}}  {e['files']:>8}  {e['bytes']:>14,}")
+    lines.append(f"{'TOTAL':<{width}}  {data['total_files']:>8}  {data['total_bytes']:>14,}")
+    if data["skipped"]:
+        lines.append(f"(skipped {data['skipped']} unreadable entries)")
+    return "\n".join(lines)
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog="dirstat.py",
+        description="Count files and total bytes per file extension under a directory.",
+        epilog=EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("path", help="directory to scan (recursive)")
+    parser.add_argument("--json", action="store_true",
+                        help="emit {success, data, error} JSON on stdout")
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    try:
+        data = scan(args.path)
+    except DirstatError as e:
+        if args.json:
+            print(json.dumps({"success": False, "data": None,
+                              "error": {"code": e.code, "message": e.message}}))
+        else:
+            print(f"dirstat: error [{e.code}]: {e.message}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        print(json.dumps({"success": True, "data": data, "error": None}))
+    else:
+        print(format_table(data))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+===== test_dirstat.py =====
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import dirstat
+
+SCRIPT = Path(__file__).with_name("dirstat.py")
+
+
+@pytest.fixture
+def tree(tmp_path):
+    (tmp_path / "a.py").write_bytes(b"x" * 10)
+    (tmp_path / "B.PY").write_bytes(b"x" * 5)
+    (tmp_path / "notes.txt").write_bytes(b"x" * 3)
+    (tmp_path / "Makefile").write_bytes(b"x" * 7)
+    (tmp_path / ".bashrc").write_bytes(b"x" * 2)
+    sub = tmp_path / "sub" / "deep"
+    sub.mkdir(parents=True)
+    (sub / "c.py").write_bytes(b"x" * 1)
+    (sub / "archive.tar.gz").write_bytes(b"x" * 100)
+    return tmp_path
+
+
+def run_json(capsys, *argv):
+    code = dirstat.main([*argv, "--json"])
+    return code, json.loads(capsys.readouterr().out)
+
+
+# --- normal path ---
+
+def test_counts_per_extension_recursive(tree, capsys):
+    code, out = run_json(capsys, str(tree))
+    assert code == 0
+    assert out["success"] is True and out["error"] is None
+    ext = out["data"]["extensions"]
+    assert ext[".py"] == {"files": 3, "bytes": 16}  # case-folded, includes subdirs
+    assert ext[".txt"] == {"files": 1, "bytes": 3}
+    assert ext[".gz"] == {"files": 1, "bytes": 100}
+    assert ext["(none)"] == {"files": 2, "bytes": 9}  # Makefile + .bashrc
+    assert out["data"]["total_files"] == 7
+    assert out["data"]["total_bytes"] == 128
+    assert out["data"]["skipped"] == 0
+
+
+def test_human_output_has_table_and_total(tree, capsys):
+    assert dirstat.main([str(tree)]) == 0
+    out = capsys.readouterr().out
+    lines = out.splitlines()
+    assert lines[0].split() == ["extension", "files", "bytes"]
+    assert lines[1].startswith(".gz")  # sorted by bytes desc
+    assert lines[-1].split() == ["TOTAL", "7", "128"]
+
+
+# --- edge cases ---
+
+def test_empty_directory(tmp_path, capsys):
+    code, out = run_json(capsys, str(tmp_path))
+    assert code == 0
+    assert out["data"]["extensions"] == {}
+    assert out["data"]["total_files"] == 0
+    assert out["data"]["total_bytes"] == 0
+
+
+def test_symlink_not_followed(tmp_path, capsys):
+    target = tmp_path / "outside"
+    target.mkdir()
+    (target / "big.bin").write_bytes(b"x" * 1000)
+    scan_dir = tmp_path / "scan"
+    scan_dir.mkdir()
+    (scan_dir / "link").symlink_to(target, target_is_directory=True)
+    _, out = run_json(capsys, str(scan_dir))
+    assert ".bin" not in out["data"]["extensions"]
+
+
+# --- error paths ---
+
+def test_missing_dir_structured_error(tmp_path, capsys):
+    code, out = run_json(capsys, str(tmp_path / "nope"))
+    assert code == 1
+    assert out["success"] is False and out["data"] is None
+    assert out["error"]["code"] == "NOT_FOUND"
+
+
+def test_file_instead_of_dir(tmp_path, capsys):
+    f = tmp_path / "file.txt"
+    f.write_text("hi")
+    code, out = run_json(capsys, str(f))
+    assert code == 1
+    assert out["error"]["code"] == "NOT_A_DIRECTORY"
+
+
+def test_missing_dir_human_mode_goes_to_stderr(tmp_path, capsys):
+    assert dirstat.main([str(tmp_path / "nope")]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "NOT_FOUND" in captured.err
+
+
+def test_cli_subprocess_no_traceback(tmp_path):
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT), str(tmp_path / "nope"), "--json"],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 1
+    assert "Traceback" not in proc.stderr
+    assert json.loads(proc.stdout)["error"]["code"] == "NOT_FOUND"
+

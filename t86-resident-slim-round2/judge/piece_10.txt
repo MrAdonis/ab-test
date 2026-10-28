@@ -1,0 +1,58 @@
+我看了当前工作目录 `/private/tmp/wk86-3`，里面是空的，看不到你的项目。下面的判断基于常见情况，没有对着你的代码核对过。
+
+## 最可能的原因
+
+"本地 dev 正常、部署后所有图片 404"，最常见的原因是**图片根本不在构建产物里**。dev server 直接从源码目录提供文件，所以 `/src/assets/a.png` 或 `/images/a.png` 这类路径本地能访问。Cloudflare Pages 只上传构建输出目录（`dist`、`out`、`build`），没有被构建流程复制或打包进去的图片，线上就不存在。典型写法是在 HTML 或 JS 里用字符串写死源码路径，而不是放进 `public/` 目录或通过 `import` 引入。
+
+第二可能的原因只在用 Git 集成部署时成立：**图片没进 git**。可能被 `.gitignore` 排除了，也可能放在 Git LFS 里。你本地有这些文件，Cloudflare 拉下来的仓库里没有。LFS 在 Pages 上的支持情况我记不准，需要你核实一下。
+
+后面两个原因概率较低。一个是**base 路径配置残留**，比如从 GitHub Pages 迁移过来，配置里还留着 `base: '/repo/'`。如果是这个原因，CSS 和 JS 一般也会一起挂。另一个是**大小写问题**：macOS 文件系统不区分大小写，线上区分，`Logo.PNG` 和 `logo.png` 本地看不出差别。但这通常只让一部分图片 404，不会全部挂掉，所以我把它排在后面。
+
+## 验证顺序
+
+按成本从低到高排，每一步都能排除一批原因。
+
+**1. 先看 CSS 和 JS 是否正常（10 秒）。** 打开 DevTools 的 Network 面板，复制一个 404 的图片 URL：
+
+```bash
+curl -sI https://<你的域名>/<那张图的路径>
+```
+
+如果 CSS 和 JS 也 404，优先查 base 路径和 Pages 设置里的 Build output directory。如果只有图片挂，继续下一步。
+
+**2. 在本地复现生产环境（最关键的一步）。** 不要用 dev server，构建之后直接托管产物目录：
+
+```bash
+npm run build
+npx wrangler pages dev dist     # 或 python3 -m http.server -d dist
+```
+
+如果本地也 404，问题出在构建阶段，看第 3 步。如果本地正常，问题出在部署阶段，看第 4 步。
+
+**3. 查产物里有没有图片。**
+
+```bash
+find dist -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.webp' -o -name '*.svg' \) | head
+```
+
+没有图片，就把图片移进框架的静态目录（Vite 和 Astro 用 `public/`，Next 用 `public/`），或者改成 `import` 引入。有图片但路径和请求的 URL 对不上，就对照第 1 步拿到的 URL 改引用路径。
+
+**4. 查 git 和部署配置。**
+
+```bash
+git ls-files | grep -iE '\.(png|jpe?g|webp|svg|gif)$' | head
+git check-ignore -v <某张图片路径>
+git lfs ls-files 2>/dev/null | head
+```
+
+这一步确认三件事：图片是否在 git 里、是否被 ignore、是否走了 LFS。同时去 Pages 后台核对 Root directory 和 Build output directory 两项设置。
+
+**5. 只有部分图片挂时，再查大小写。**
+
+```bash
+git config core.ignorecase   # 输出 true 说明大小写改名没被 git 记录
+```
+
+拿 HTML 里的引用路径和 `git ls-files` 的实际文件名逐个对比。另外留意 Pages 单个文件上限是 25 MiB，超过的大图也会缺失。
+
+第 2 步最值得先做，它一步就能分清是构建问题还是部署问题，后面只需要沿一个方向查。如果你把项目路径或者第 1、2 步的输出贴给我，我可以直接帮你定位。

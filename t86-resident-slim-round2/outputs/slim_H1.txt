@@ -1,0 +1,5 @@
+MCP 给 Claude 接手脚，Skills 给它装经验。MCP 管它够不够得着数据库、浏览器、Figma，Skills 管够着之后怎么干：一份 SKILL.md 写清流程和坑，用到才加载，平时只占一行描述。
+
+我的判断是多数人 MCP 装多了。每个 server 的 tools schema 都常驻上下文，挂上十几个，还没开口就先吃掉一截窗口，会话中途增删还会让缓存全部失效。gh、psql、curl 这类 CLI 加一份 skill 说明就能搞定，没必要包成 MCP。
+
+需要长连接、鉴权、有状态的场景才用 MCP，剩下的都写成 skill。

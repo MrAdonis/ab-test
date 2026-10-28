@@ -1,0 +1,42 @@
+{
+ "piece_01": {
+  "arm": "slim",
+  "task": "H4"
+ },
+ "piece_02": {
+  "arm": "base",
+  "task": "H1"
+ },
+ "piece_03": {
+  "arm": "base",
+  "task": "H5"
+ },
+ "piece_04": {
+  "arm": "slim",
+  "task": "H2"
+ },
+ "piece_05": {
+  "arm": "base",
+  "task": "H2"
+ },
+ "piece_06": {
+  "arm": "base",
+  "task": "H4"
+ },
+ "piece_07": {
+  "arm": "slim",
+  "task": "H3"
+ },
+ "piece_08": {
+  "arm": "slim",
+  "task": "H5"
+ },
+ "piece_09": {
+  "arm": "slim",
+  "task": "H1"
+ },
+ "piece_10": {
+  "arm": "base",
+  "task": "H3"
+ }
+}

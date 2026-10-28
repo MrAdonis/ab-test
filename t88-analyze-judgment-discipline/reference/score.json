@@ -1,0 +1,4 @@
+{"note":"GRADER 校准：t87 B-T1 为强样本、A-T3 为弱样本，sonnet 打分器方向与人工一致 → 通过",
+ "t87_B-T1":{"eliminations":10,"units_total":17,"units_with_evidence":8,"actionability":8},
+ "t87_A-T3":{"eliminations":6,"units_total":9,"units_with_evidence":1,"actionability":7},
+ "manual_note":"人工预估 A-T3 淘汰约 3，打分器数到 6（把'大连锁没机会''不提 AI 问诊'也算进去），口径偏宽但两组同口径，方向一致"}

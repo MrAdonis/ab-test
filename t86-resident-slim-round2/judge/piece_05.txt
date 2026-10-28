@@ -1,0 +1,281 @@
+===== dirstat.py =====
+#!/usr/bin/env python3
+"""dirstat: count files and total bytes per extension under a directory.
+
+Output contract (--json):
+    success: {"success": true,  "data": {...}, "error": null}
+    failure: {"success": false, "data": null,  "error": {"code": "...", "message": "...", "path": "..."}}
+
+Exit codes: 0 = ok, 1 = runtime error (bad path etc.), 2 = bad CLI usage.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from typing import Any
+
+NO_EXT = "(none)"
+
+EPILOG = """\
+examples:
+  dirstat.py ./src                 human-readable table, sorted by bytes
+  dirstat.py ./src --json          machine-readable result on stdout
+  dirstat.py ./src --json | jq '.data.extensions[".py"].bytes'
+
+for scripts: always pass --json and read the "success" field first;
+on failure read error.code (NOT_FOUND | NOT_A_DIRECTORY | PERMISSION_DENIED).
+never parse the human-readable table.
+"""
+
+
+class DirStatError(Exception):
+    def __init__(self, code: str, message: str, path: str):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.path = path
+
+    def to_dict(self) -> dict[str, str]:
+        return {"code": self.code, "message": self.message, "path": self.path}
+
+
+def ext_of(name: str) -> str:
+    # splitext treats ".bashrc" as having no extension, which is what we want
+    ext = os.path.splitext(name)[1].lower()
+    return ext or NO_EXT
+
+
+def scan(root: str) -> dict[str, Any]:
+    """Walk root and aggregate per-extension stats.
+
+    Symlinks are skipped (not followed, not counted) to avoid double counting
+    and errors from dangling links. Unreadable subdirectories / files are
+    recorded in `errors` instead of aborting the scan.
+    """
+    if not os.path.exists(root):
+        raise DirStatError("NOT_FOUND", "directory does not exist", root)
+    if not os.path.isdir(root):
+        raise DirStatError("NOT_A_DIRECTORY", "path is not a directory", root)
+    if not os.access(root, os.R_OK | os.X_OK):
+        raise DirStatError("PERMISSION_DENIED", "directory is not readable", root)
+
+    stats: dict[str, dict[str, int]] = {}
+    errors: list[dict[str, str]] = []
+    skipped_symlinks = 0
+
+    def on_walk_error(e: OSError) -> None:
+        errors.append({"path": str(e.filename), "message": e.strerror or str(e)})
+
+    for dirpath, _dirnames, filenames in os.walk(root, onerror=on_walk_error):
+        for name in filenames:
+            full = os.path.join(dirpath, name)
+            try:
+                st = os.lstat(full)
+            except OSError as e:
+                errors.append({"path": full, "message": e.strerror or str(e)})
+                continue
+            if os.path.islink(full):
+                skipped_symlinks += 1
+                continue
+            bucket = stats.setdefault(ext_of(name), {"files": 0, "bytes": 0})
+            bucket["files"] += 1
+            bucket["bytes"] += st.st_size
+
+    ordered = dict(sorted(stats.items(), key=lambda kv: (-kv[1]["bytes"], kv[0])))
+    return {
+        "root": os.path.abspath(root),
+        "total_files": sum(v["files"] for v in stats.values()),
+        "total_bytes": sum(v["bytes"] for v in stats.values()),
+        "extensions": ordered,
+        "skipped_symlinks": skipped_symlinks,
+        "errors": errors,
+    }
+
+
+def render_text(data: dict[str, Any]) -> str:
+    lines = [f"{'EXT':<16}{'FILES':>10}{'BYTES':>16}"]
+    for ext, v in data["extensions"].items():
+        lines.append(f"{ext:<16}{v['files']:>10}{v['bytes']:>16}")
+    lines.append(f"{'TOTAL':<16}{data['total_files']:>10}{data['total_bytes']:>16}")
+    if data["skipped_symlinks"]:
+        lines.append(f"skipped symlinks: {data['skipped_symlinks']}")
+    for err in data["errors"]:
+        lines.append(f"warning: {err['path']}: {err['message']}")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="dirstat.py",
+        description="Count files and total bytes per file extension under a directory (recursive).",
+        epilog=EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("path", help="directory to scan")
+    parser.add_argument("--json", action="store_true", help="emit {success, data, error} JSON on stdout")
+    args = parser.parse_args(argv)
+
+    try:
+        data = scan(args.path)
+    except DirStatError as e:
+        if args.json:
+            print(json.dumps({"success": False, "data": None, "error": e.to_dict()}, ensure_ascii=False))
+        else:
+            print(f"dirstat: error [{e.code}]: {e.message}: {e.path}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        print(json.dumps({"success": True, "data": data, "error": None}, ensure_ascii=False))
+    else:
+        print(render_text(data))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+===== test_dirstat.py =====
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import dirstat
+
+SCRIPT = Path(__file__).with_name("dirstat.py")
+
+
+def run_cli(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *args],
+        capture_output=True,
+        text=True,
+    )
+
+
+@pytest.fixture
+def tree(tmp_path: Path) -> Path:
+    (tmp_path / "a.py").write_bytes(b"x" * 10)
+    (tmp_path / "B.PY").write_bytes(b"x" * 5)
+    (tmp_path / "notes.txt").write_bytes(b"hello")
+    (tmp_path / "Makefile").write_bytes(b"all:")
+    (tmp_path / ".bashrc").write_bytes(b"ab")
+    sub = tmp_path / "sub" / "deep"
+    sub.mkdir(parents=True)
+    (sub / "c.py").write_bytes(b"x" * 100)
+    (sub / "archive.tar.gz").write_bytes(b"x" * 7)
+    return tmp_path
+
+
+# ---- normal path ----
+
+def test_scan_counts_per_extension(tree: Path):
+    data = dirstat.scan(str(tree))
+    ext = data["extensions"]
+    assert ext[".py"] == {"files": 3, "bytes": 115}  # case-insensitive, recursive
+    assert ext[".txt"] == {"files": 1, "bytes": 5}
+    assert ext[".gz"] == {"files": 1, "bytes": 7}  # last suffix only
+    assert ext[dirstat.NO_EXT] == {"files": 2, "bytes": 6}  # Makefile + .bashrc
+    assert data["total_files"] == 7
+    assert data["total_bytes"] == 133
+    assert data["errors"] == []
+
+
+def test_extensions_sorted_by_bytes_desc(tree: Path):
+    keys = list(dirstat.scan(str(tree))["extensions"])
+    assert keys[0] == ".py"
+
+
+def test_cli_json_success(tree: Path):
+    r = run_cli(str(tree), "--json")
+    assert r.returncode == 0
+    out = json.loads(r.stdout)
+    assert out["success"] is True
+    assert out["error"] is None
+    assert out["data"]["total_files"] == 7
+    assert out["data"]["root"] == os.path.abspath(tree)
+
+
+def test_cli_text_output(tree: Path):
+    r = run_cli(str(tree))
+    assert r.returncode == 0
+    assert ".py" in r.stdout and "TOTAL" in r.stdout
+
+
+# ---- edge cases ----
+
+def test_empty_directory(tmp_path: Path):
+    out = json.loads(run_cli(str(tmp_path), "--json").stdout)
+    assert out["success"] is True
+    assert out["data"]["extensions"] == {}
+    assert out["data"]["total_files"] == 0
+    assert out["data"]["total_bytes"] == 0
+
+
+def test_symlinks_skipped(tmp_path: Path):
+    (tmp_path / "real.txt").write_bytes(b"12345")
+    (tmp_path / "link.txt").symlink_to(tmp_path / "real.txt")
+    (tmp_path / "dangling.txt").symlink_to(tmp_path / "missing")
+    data = dirstat.scan(str(tmp_path))
+    assert data["extensions"][".txt"] == {"files": 1, "bytes": 5}
+    assert data["skipped_symlinks"] == 2
+
+
+@pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root ignores permissions")
+def test_unreadable_subdir_reported_not_fatal(tmp_path: Path):
+    (tmp_path / "ok.txt").write_bytes(b"1")
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    (locked / "hidden.txt").write_bytes(b"1")
+    locked.chmod(0)
+    try:
+        out = json.loads(run_cli(str(tmp_path), "--json").stdout)
+    finally:
+        locked.chmod(0o755)
+    assert out["success"] is True
+    assert out["data"]["total_files"] == 1
+    assert any("locked" in e["path"] for e in out["data"]["errors"])
+
+
+# ---- error path ----
+
+def test_missing_dir_json_error(tmp_path: Path):
+    missing = tmp_path / "nope"
+    r = run_cli(str(missing), "--json")
+    assert r.returncode == 1
+    assert "Traceback" not in r.stderr
+    out = json.loads(r.stdout)
+    assert out == {
+        "success": False,
+        "data": None,
+        "error": {"code": "NOT_FOUND", "message": "directory does not exist", "path": str(missing)},
+    }
+
+
+def test_file_instead_of_dir_json_error(tmp_path: Path):
+    f = tmp_path / "file.txt"
+    f.write_text("x")
+    r = run_cli(str(f), "--json")
+    assert r.returncode == 1
+    assert json.loads(r.stdout)["error"]["code"] == "NOT_A_DIRECTORY"
+
+
+def test_missing_dir_text_mode_no_traceback(tmp_path: Path):
+    r = run_cli(str(tmp_path / "nope"))
+    assert r.returncode == 1
+    assert r.stdout == ""
+    assert "NOT_FOUND" in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+def test_help_has_examples():
+    r = run_cli("--help")
+    assert r.returncode == 0
+    assert "--json" in r.stdout and "examples:" in r.stdout
+

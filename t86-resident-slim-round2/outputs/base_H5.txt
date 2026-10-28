@@ -1,0 +1,49 @@
+已经试了三次，再调参数意义不大。你改的两处其实帮忙排除了一些可能：加了 `if __name__ == "__main__"` 还卡，说明不是 spawn 模式下子进程反复导入主模块；改成 4 个进程还卡，说明多半也不是资源争抢。下一步不要再改代码碰运气，先在卡住的时候看清楚每个进程停在哪一行。
+
+## 第一步：卡住时抓现场（别结束进程）
+
+```bash
+# 1. 看主进程和子进程的状态
+ps -ax -o pid,ppid,stat,rss,%cpu,command | grep -i python
+
+# 2. 看每个进程卡在哪一行（需要先 pip install py-spy，Mac 上要 sudo）
+sudo py-spy dump --pid <主进程PID> --subprocesses
+```
+
+第 1 条重点看子进程数量够不够，有没有状态是 `Z`（僵尸进程）的，RSS 内存是不是很大。第 2 条会打印出每个进程当前的 Python 调用栈。
+
+再在 worker 函数开头和结尾各打一行日志，带上 `os.getpid()` 和文件名。这样卡住时能看出哪个文件只有"开始"没有"结束"。
+
+## 拿到现场后对照判断
+
+**1. 子进程比设定的少，或者有僵尸进程**
+
+可能性最大。某个 worker 被系统杀掉了，常见原因是内存不足（Mac 的 jetsam 会直接杀进程）或者 C 扩展段错误。`Pool.map` 不会发现任务丢了，会一直等下去，所以 CPU 掉到零。
+
+验证方法：用 Console.app 搜进程名或 `jetsam`，再看日志里最后一个没结束的文件是不是特别大。
+
+修法：换成 `concurrent.futures.ProcessPoolExecutor`，worker 死掉时它会抛 `BrokenProcessPool`，不会一直挂着。另外改成分块读（`chunksize=`），或者不把整个 DataFrame 当返回值传回主进程。
+
+**2. 进程都在，某个 worker 的调用栈停在 `open` 或 `read` 上**
+
+如果 CSV 放在 Desktop 或 Documents，而这两个目录开了 iCloud 同步，没下载到本地的文件会在读取时阻塞，CPU 同样是零。网络盘和外接盘也会这样。
+
+验证方法：把卡住的那个文件路径记下来，单独 `cat` 一下，看会不会也卡。
+
+**3. 调用栈停在 `acquire`、`lock` 或 `logging` 里**
+
+这是锁死锁。检查代码里有没有显式写 `set_start_method("fork")`，或者 import 时就起了线程、配置了 logging handler。
+
+修法：用默认的 spawn 模式，logging 放到 `initializer` 里配置。
+
+**4. 主进程停在 `queue.get`、`join` 或 `result` 上，子进程都很闲**
+
+这是你自己写的队列或回调逻辑有问题。比如还没把队列里的数据取完就先调用了 `join`，或者 `apply_async` 出错了但异常被吞掉，`get()` 一直拿不到结果。
+
+修法：给 `get(timeout=...)` 加超时，`apply_async` 加上 `error_callback`。
+
+## 给我三样东西就能定位
+
+把 `py-spy dump` 的输出、`ps` 的输出贴给我，再告诉我 CSV 放在哪个目录、大概多大，基本就能判断是哪种情况。不用贴整个脚本。
+
+我目前的推测是第 1 种（worker 被杀）。"跑到一半卡住、CPU 归零、换进程数也没用"和它最吻合，但这只是推测，以抓到的现场为准。

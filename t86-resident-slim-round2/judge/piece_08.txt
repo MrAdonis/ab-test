@@ -1,0 +1,13 @@
+先别再改参数了。CPU 掉到零说明进程在**等**什么东西，没有在算。改 `__main__` 和改进程数都是在猜，第四次该先看清它停在哪，再动代码。
+
+在 Mac 上，这种症状最常见的原因是某个 worker 子进程死了，可能被内存压力杀掉，也可能是 C 扩展段错误。`Pool.map` 不会察觉，主进程会一直等一个永远回不来的结果，表现就是"卡住、CPU 归零"。另外两个可能：某个任务的返回值或参数在 pickle 时出问题，被静默吞掉；或者 worker 里碰到了锁或 I/O 阻塞，比如多进程同时写同一个文件、用了 logging 的 handler、或者手动设了 `fork` 启动方式又混用了线程或 numpy。
+
+下一次卡住时**别杀进程**，按顺序做这三件事：
+
+1. **看 worker 还在不在**：另开终端跑 `ps -ef | grep python`。Pool 设了 8 个却只剩主进程加几个，基本就是 worker 死了。再跑 `log show --last 10m --predicate 'eventMessage contains "python"'`，看系统有没有记录它被杀。
+2. **看每个进程停在哪一行**：`pip install py-spy`，然后 `sudo py-spy dump --pid <主进程PID>`，对每个 worker 也各跑一次。主进程停在 `wait` 或 `get` 很正常。关键看 worker 停在哪：停在你的代码里就是阻塞，停在 `queue` 或 `lock` 上就是死锁。
+3. **找出是哪个文件**：把 `pool.map` 改成 `imap_unordered`，每个任务开始和结束都 `print(文件名, flush=True)`。卡住时，有"开始"没"结束"的那个文件就是嫌疑人。拿它单独串行跑一次，不经过 Pool，多半能直接看到报错或内存暴涨。
+
+还有一个改动顺手做，能把"卡死"变成"报错"：把 `multiprocessing.Pool` 换成 `concurrent.futures.ProcessPoolExecutor`。worker 异常死亡时它会抛 `BrokenProcessPool`，不会一直挂着。想看段错误的现场，可以在脚本开头加 `import faulthandler; faulthandler.enable()`。
+
+做完把这几样告诉我：`ps` 里剩几个进程、`py-spy` 里 worker 停在哪一行、卡在哪个文件，以及那个文件单独跑的结果。根据这些就能定位到具体是哪一种原因，再改代码。

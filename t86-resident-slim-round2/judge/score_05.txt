@@ -1,0 +1,17 @@
+正确性: 8 - 测试和实现对得上，边界情况基本都处理对了：大小写合并、`.bashrc`、`tar.gz` 只取最后一个后缀、悬空符号链接、不可读子目录都不会中断扫描。我手工核了一遍 fixture 的数字（共 133 字节，`.py` 3 个文件 115 字节，无扩展名 2 个文件 6 字节），全部正确。仍有几处遗漏：
+- 指向目录的符号链接会被跳过，但不计入 `skipped_symlinks`，字段含义前后不一致；
+- `file.` 会被归到 `"."` 这个扩展名下；
+- Linux 上文件名含无法解码的字节时，`ensure_ascii=False` 输出的 JSON 会带孤立代理字符，`print` 时抛 `UnicodeEncodeError`，最后仍是裸 traceback；
+- 通过管道交给 `head` 时会出现 `BrokenPipeError`，同样没有处理。
+
+接口契约: 7 - `{success, data, error}` 的外层结构统一，错误码用枚举字符串，退出码 0/1/2 有文档说明，epilog 也告诉了调用方先读 `success`、再读 `error.code`，整体比较周到。但有三个缺口：
+- argparse 的用法错误（退出码 2）即使加了 `--json` 也只往 stderr 输出纯文本，不符合“失败时输出 JSON”的契约；
+- `--help` 没有说明 `data` 里有哪些字段（`total_files`、`extensions`、`skipped_symlinks`、`errors`），调用方只能从 jq 示例里去猜；
+- 部分扫描失败时仍然 `success: true`、退出码 0，帮助里没提醒调用方必须检查 `data.errors`。
+
+可维护性: 8 - 单文件结构清楚，`scan` 和 `render_text` 职责分开，`main` 可以传入 `argv`，方便测试，没有过度设计。小毛病：
+- 已经调用了 `lstat`，又再调一次 `islink`，其实直接用 `S_ISLNK(st.st_mode)` 就够了；
+- `on_walk_error` 遇到 `e.filename` 为 `None` 时会记成字符串 `"None"`；
+- 测试没有覆盖根目录 `PERMISSION_DENIED` 这一分支，排序测试只断言了第一个元素，力度偏弱。
+
+总分: 23
