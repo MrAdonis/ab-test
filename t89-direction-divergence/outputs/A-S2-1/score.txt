@@ -1,0 +1,4 @@
+{"n_sections": 3, "D_min": 2, "D_mean": 2.67, "pairs_ge4": 0, "gray_pairs": 3, "all_same_light": false, "complete": true}
+  A {'lightness': 'light', 'font': 'serif/serif', 'color': 'mono', 'layout': 'split', 'density': 'medium', 'shape': 'small'}
+  B {'lightness': 'light', 'font': 'sans/sans', 'color': 'mono', 'layout': 'split', 'density': 'medium', 'shape': 'round'}
+  C {'lightness': 'dark', 'font': 'sans/sans', 'color': 'mono', 'layout': 'split', 'density': 'sparse', 'shape': 'small'}

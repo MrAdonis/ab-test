@@ -1,0 +1,77 @@
+/* 通用：只管对比框架，各方向样式全部限定在 data-direction 下 */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-snap-type: y proximity; }
+body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+
+.direction { position: relative; min-height: 100vh; overflow: hidden; scroll-snap-align: start; display: flex; flex-direction: column; }
+.direction .tag { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5; font: 12px/1 system-ui, sans-serif; letter-spacing: .08em; padding: 6px 12px; border-radius: 99px; background: rgba(0,0,0,.72); color: #fff; }
+
+/* ========== A 麦田暖光 ========== */
+[data-direction="A"] { background: #f4ead8; color: #3a2a17; font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif; }
+[data-direction="A"] .bar { display: flex; justify-content: space-between; align-items: center; padding: 48px 7vw 0; }
+[data-direction="A"] .brand { font-size: 28px; font-weight: 700; letter-spacing: .3em; }
+[data-direction="A"] nav { display: flex; gap: 32px; font-size: 15px; }
+[data-direction="A"] nav a { opacity: .75; }
+[data-direction="A"] nav a:hover { opacity: 1; }
+[data-direction="A"] .body { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 7vw 6vh; gap: 4vw; }
+[data-direction="A"] .copy { max-width: 620px; }
+[data-direction="A"] .kicker { font-size: 14px; letter-spacing: .3em; color: #a8661f; margin-bottom: 28px; }
+[data-direction="A"] h1 { font-size: clamp(40px, 6vw, 80px); line-height: 1.2; font-weight: 700; letter-spacing: .02em; }
+[data-direction="A"] .lead { margin: 32px 0 40px; font-size: 18px; line-height: 1.95; max-width: 34em; color: #5a4630; }
+[data-direction="A"] .btn { display: inline-block; padding: 16px 40px; background: #3a2a17; color: #f4ead8; font-size: 17px; letter-spacing: .2em; border-radius: 2px; transition: background .2s; }
+[data-direction="A"] .btn:hover { background: #a8661f; }
+[data-direction="A"] .sprig { height: 62vh; max-height: 520px; color: #c98a3a; opacity: .85; transform: rotate(8deg); flex-shrink: 0; }
+
+/* ========== B 弄堂老招牌 ========== */
+[data-direction="B"] { background: #b5432e; color: #f6e9cf; }
+[data-direction="B"] .poster { flex: 1; display: grid; grid-template-columns: minmax(280px, 38%) 1fr; }
+[data-direction="B"] .signboard { background: #1f3d33; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; position: relative; border-right: 10px solid #e3b650; }
+[data-direction="B"] .signboard .brand { font-size: clamp(80px, 12vw, 168px); font-weight: 900; line-height: 1; letter-spacing: .04em; color: #e3b650; writing-mode: vertical-rl; text-orientation: upright; }
+[data-direction="B"] .signboard .sub { font-size: 13px; letter-spacing: .25em; color: #b9c9b5; }
+[data-direction="B"] .seal { position: absolute; top: 56px; left: 36px; width: 74px; height: 74px; display: grid; place-items: center; text-align: center; font-size: 17px; font-weight: 800; line-height: 1.25; color: #b5432e; background: #f6e9cf; border-radius: 6px; transform: rotate(-8deg); outline: 2px solid #f6e9cf; outline-offset: 3px; }
+[data-direction="B"] .copy { align-self: center; padding: 0 7vw; }
+[data-direction="B"] h1 { font-size: clamp(36px, 5vw, 68px); line-height: 1.25; font-weight: 900; }
+[data-direction="B"] .lead { margin: 28px 0 32px; font-size: 18px; line-height: 1.85; max-width: 30em; }
+[data-direction="B"] .days { display: flex; gap: 12px; margin-bottom: 40px; flex-wrap: wrap; }
+[data-direction="B"] .day { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 84px; height: 84px; border: 2px dashed rgba(246,233,207,.45); border-radius: 50%; font-size: 18px; font-weight: 700; color: rgba(246,233,207,.55); }
+[data-direction="B"] .day small { font-size: 12px; font-weight: 400; margin-top: 2px; }
+[data-direction="B"] .day.on { border: 2px solid #e3b650; background: #e3b650; color: #1f3d33; }
+[data-direction="B"] .btn { display: inline-block; padding: 18px 44px; background: #f6e9cf; color: #b5432e; font-size: 19px; font-weight: 800; border-radius: 99px; box-shadow: 0 6px 0 #7e2b1b; transition: transform .15s, box-shadow .15s; }
+[data-direction="B"] .btn:hover { transform: translateY(3px); box-shadow: 0 3px 0 #7e2b1b; }
+
+/* ========== C 酵种笔记 ========== */
+[data-direction="C"] { background: #fafaf7; color: #1c1c1a; }
+[data-direction="C"] .bar { display: flex; justify-content: space-between; align-items: baseline; padding: 48px 7vw 0; }
+[data-direction="C"] .brand { font-size: 24px; font-weight: 600; }
+[data-direction="C"] .brand em { margin-left: 12px; font-style: normal; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #8a8a82; }
+[data-direction="C"] .meta { font-size: 14px; color: #8a8a82; letter-spacing: .1em; }
+[data-direction="C"] .body { flex: 1; position: relative; display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 5vw; padding: 0 7vw 6vh; }
+[data-direction="C"] h1 { font-size: clamp(56px, 9vw, 132px); line-height: 1.05; font-weight: 300; letter-spacing: -.02em; }
+[data-direction="C"] .lead { margin: 36px 0 40px; font-size: 17px; line-height: 1.9; max-width: 30em; color: #55554f; }
+[data-direction="C"] .btn { display: inline-block; padding: 15px 32px; border: 1.5px solid #1c1c1a; font-size: 16px; transition: background .2s, color .2s; }
+[data-direction="C"] .btn:hover { background: #1c1c1a; color: #fafaf7; }
+[data-direction="C"] .steps { list-style: none; position: relative; z-index: 1; border-top: 1px solid #1c1c1a; }
+[data-direction="C"] .steps li { display: flex; align-items: baseline; gap: 24px; padding: 26px 0; border-bottom: 1px solid #d9d9d2; }
+[data-direction="C"] .steps b { font-size: 44px; font-weight: 200; color: #c4572b; font-variant-numeric: tabular-nums; }
+[data-direction="C"] .steps span { font-size: 19px; }
+/* 酵种气孔：纯 CSS 径向渐变，右下角淡淡一团 */
+[data-direction="C"] .crumb { position: absolute; right: -8vw; bottom: -14vh; width: 46vw; height: 46vw; border-radius: 50%; pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 35%, #fafaf7 0 5%, transparent 5.5%),
+    radial-gradient(circle at 62% 28%, #fafaf7 0 3.5%, transparent 4%),
+    radial-gradient(circle at 48% 58%, #fafaf7 0 7%, transparent 7.5%),
+    radial-gradient(circle at 74% 66%, #fafaf7 0 4%, transparent 4.5%),
+    radial-gradient(circle at 25% 72%, #fafaf7 0 3%, transparent 3.5%),
+    #efe3d0; opacity: .7; }
+
+/* 窄屏：各方向单列 */
+@media (max-width: 800px) {
+  [data-direction="A"] .sprig { display: none; }
+  [data-direction="A"] nav { display: none; }
+  [data-direction="B"] .poster { grid-template-columns: 1fr; }
+  [data-direction="B"] .signboard { padding: 90px 0 30px; border-right: 0; border-bottom: 10px solid #e3b650; }
+  [data-direction="B"] .signboard .brand { writing-mode: horizontal-tb; font-size: 80px; }
+  [data-direction="B"] .copy { padding: 36px 7vw 48px; }
+  [data-direction="C"] .body { grid-template-columns: 1fr; padding-top: 6vh; }
+}

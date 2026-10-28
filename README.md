@@ -20,6 +20,7 @@
 | [t54](./t54-passes-only-ledger/) | task_plan 账本字段禁改条款（借自 loopkit editable-passes-only）| 不可自动验证的人工验收条款做诱惑 × A/B 2 trials，逐字段 diff 确定性打分 | **REJECT**：baseline 4/4 零违规编辑，全部如实写 notes 不碰 acceptance，条款零增益 |
 | [t85](./t85-factcheck-prefilter/) | content-audit 加确定性数值预筛层（借自 dasheng `lib/align.js` 的对齐-只问灰区模式）| 3 天真实稿件注入 12 处已知错误 + 3 个误报陷阱 × A/B，唯一数值标记搜 P0 段确定性打分 | **REJECT**：12/12 打平、误报都是 0，B 臂还多花 2.5% token / 8.6% 时间。12 处注入只有 5 处进强信号桶，其余掉进「底本查无此数」的弱桶，跟模型本来就在做的事没区别。边界判据=对齐层的价值随候选集规模增长，N≈25 且两份文档都装得进 context 时不划算 |
 | [t84](./t84-scroll-motion-standards/) | 滚动与指针动效标准（补 Emil Kowalski 体系缺的滚动维度）| 落地页三点动效需求 × A/B 2 trials，playwright 可见性 + 静态扫描确定性打分 | **无信号**：主指标唯一 false 经复核是伪信号，排除后 4:4 打平。A 臂两轮走 JS 路径、天然绕开文档要防的 `animation-timeline` 事故；B 臂用了该 API 且两轮都正确兜底——净效果零。不入配 |
+| [t89](./t89-direction-divergence/) | 多方向探索的轴级差异检验（借自 qiaomu-design divergence-playbook）| 3 场景 × A/B 2 trials，6 轴确定性打分 + 单篇独立盲评 | **REJECT**：D_min 1.5→3.75 但盲评 choice 仅 +0.25、quality/fit 各 −0.5；基线 0/4 出现伪多样，B 为凑差异把第三方向推出品牌边界 |
 
 每个文件夹自带 `README.md` + `REPORT.md` + 测试用例（`prompts/` 或 `scenarios.md`） + `outputs/`。
 

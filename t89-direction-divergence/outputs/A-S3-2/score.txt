@@ -1,0 +1,2 @@
+{"n_sections": 1, "D_min": null, "D_mean": null, "pairs_ge4": 0, "gray_pairs": 0, "all_same_light": true, "complete": true}
+  A {'lightness': 'light', 'font': 'serif/sans', 'color': 'mono', 'layout': 'split', 'density': 'medium', 'shape': 'round'}

@@ -1,0 +1,6 @@
+*{margin:0}body{font-family:Inter,-apple-system,sans-serif}
+.direction{min-height:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:24px}
+h1{font-size:88px}.btn{padding:14px 32px;border-radius:12px;text-decoration:none;color:#fff}
+[data-direction=A]{background:#0b0b1a;color:#fff}[data-direction=A] .btn{background:#7c3aed}
+[data-direction=B]{background:#071a14;color:#fff}[data-direction=B] .btn{background:#10b981}
+[data-direction=C]{background:#1a0b0b;color:#fff}[data-direction=C] .btn{background:#f97316}

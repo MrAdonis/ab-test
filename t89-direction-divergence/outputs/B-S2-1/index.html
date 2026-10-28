@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>麦垛 · 首屏方向探索</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 方向 A:弄堂印刷 — 亮底 / 衬线 / 单色克制 / 编辑式不等分 / 中等密度 / 直角 / 复古印刷 -->
+<section class="direction" data-direction="A">
+  <span class="dir-label">方向 A</span>
+  <div class="a-name" aria-label="店名">
+    <span class="a-name-text">麦垛</span>
+    <svg class="a-stamp" viewBox="0 0 80 80" role="img" aria-label="天然酵种">
+      <rect x="3" y="3" width="74" height="74" fill="none" stroke="currentColor" stroke-width="3"/>
+      <text x="40" y="35" text-anchor="middle" font-size="22" fill="currentColor" font-weight="700">天然</text>
+      <text x="40" y="61" text-anchor="middle" font-size="22" fill="currentColor" font-weight="700">酵种</text>
+    </svg>
+  </div>
+  <div class="a-main">
+    <p class="a-kicker">上海 · 老弄堂 · 社区面包店</p>
+    <h1 class="a-title">一炉酵种面包,<br>每周出炉两次。</h1>
+    <div class="a-cols">
+      <p class="a-desc">麦垛开在弄堂里,面包用天然酵种慢慢发,每周三、周六出炉。选好套餐,每周固定的日子,面包送到你家门口,或者你顺路来店里取。</p>
+      <ul class="a-days">
+        <li><b>周三</b>出炉</li>
+        <li><b>周六</b>出炉</li>
+      </ul>
+    </div>
+    <a class="a-btn" href="#">选一个订阅套餐</a>
+  </div>
+</section>
+
+<!-- 方向 B:夜炉 — 暗底 / 无衬线 / 双色对撞 / 对称居中 / 大留白 / 大圆角胶囊 / 当代极简 -->
+<section class="direction" data-direction="B">
+  <span class="dir-label">方向 B</span>
+  <svg class="b-ring" viewBox="0 0 600 600" aria-hidden="true">
+    <circle cx="300" cy="300" r="290" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  </svg>
+  <div class="b-stack">
+    <p class="b-name">麦垛</p>
+    <h1 class="b-title">每周三、周六,<br>面包准时到家。</h1>
+    <p class="b-desc">天然酵种,老弄堂里现烤。订一次,每周固定送到,或到店自取。</p>
+    <a class="b-btn" href="#">开始订阅</a>
+    <div class="b-pills">
+      <span>周三</span><span>周六</span><span class="b-alt">送到家</span><span class="b-alt">店里自取</span>
+    </div>
+  </div>
+</section>
+
+<!-- 方向 C:排期板 — 亮底 / 等宽+展示体 / 多色系统 / 自由构成 / 报纸式密排 / 小圆角 / 未来感 -->
+<section class="direction" data-direction="C">
+  <span class="dir-label">方向 C</span>
+  <div class="c-strip">
+    <span>SOURDOUGH / 天然酵种</span><span>SHANGHAI 老弄堂</span><span>WED + SAT</span><span>SUBSCRIPTION</span>
+  </div>
+  <h2 class="c-name">麦垛</h2>
+  <h1 class="c-title">选套餐,<br>定日子,<br>面包自己来。</h1>
+  <p class="c-desc">每周三、周六出炉,天然酵种。订阅之后每周固定日子送到家,也可以到店自取。附近住户、上班族,按自己的节奏排。</p>
+  <ol class="c-steps">
+    <li><i>01</i>选套餐</li>
+    <li><i>02</i>定日子:周三 / 周六</li>
+    <li><i>03</i>送到家 / 店里自取</li>
+  </ol>
+  <div class="c-chips">
+    <span class="c-chip c-orange">WED 周三</span>
+    <span class="c-chip c-blue">SAT 周六</span>
+    <span class="c-chip c-green">送到家</span>
+    <span class="c-chip c-yellow">店里自取</span>
+  </div>
+  <a class="c-btn" href="#">选套餐 →</a>
+  <div class="c-table" role="table" aria-label="每周出炉与配送">
+    <div class="c-cell c-head">DAY</div><div class="c-cell c-head">BAKE</div><div class="c-cell c-head">DELIVERY</div><div class="c-cell c-head">PICK-UP</div>
+    <div class="c-cell"><b>WED</b> 周三</div><div class="c-cell">出炉</div><div class="c-cell">送到家</div><div class="c-cell">店里自取</div>
+    <div class="c-cell"><b>SAT</b> 周六</div><div class="c-cell">出炉</div><div class="c-cell">送到家</div><div class="c-cell">店里自取</div>
+  </div>
+</section>
+
+</body>
+</html>

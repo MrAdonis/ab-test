@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally - 首屏视觉方向对比</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 方向 A：终端原生 -->
+<section class="direction" data-direction="A">
+  <div class="a-label">方向 A / 终端原生</div>
+  <div class="a-wrap">
+    <div class="a-copy">
+      <p class="a-name"><span class="a-prompt">$</span> tally</p>
+      <h1 class="a-title">几 GB 日志，<br>一条命令出统计表。</h1>
+      <p class="a-desc">按规则聚合服务器日志，结果直接打印在终端，也能导出 CSV。Rust 编写的开源工具，单个二进制文件，下载即用。</p>
+      <div class="a-actions">
+        <a class="a-btn" href="#">下载 Tally</a>
+        <span class="a-hint">开源 · 单文件 · 无依赖</span>
+      </div>
+    </div>
+    <div class="a-term" aria-label="终端输出示例">
+      <div class="a-bar"><i></i><i></i><i></i><span>zsh - 示例输出</span></div>
+<pre class="a-pre"><span class="dim">$</span> tally access.log --by status,path
+<span class="dim">┌────────┬──────────────────┬─────────┐</span>
+<span class="dim">│</span> status <span class="dim">│</span> path             <span class="dim">│</span>   count <span class="dim">│</span>
+<span class="dim">├────────┼──────────────────┼─────────┤</span>
+<span class="dim">│</span> <span class="ok">200</span>    <span class="dim">│</span> /api/orders      <span class="dim">│</span> 1204331 <span class="dim">│</span>
+<span class="dim">│</span> <span class="ok">200</span>    <span class="dim">│</span> /api/users       <span class="dim">│</span>  883120 <span class="dim">│</span>
+<span class="dim">│</span> <span class="warn">404</span>    <span class="dim">│</span> /favicon.ico     <span class="dim">│</span>   41872 <span class="dim">│</span>
+<span class="dim">│</span> <span class="err">502</span>    <span class="dim">│</span> /api/payments    <span class="dim">│</span>    3190 <span class="dim">│</span>
+<span class="dim">└────────┴──────────────────┴─────────┘</span>
+<span class="dim">$</span> <span class="cursor"></span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- 方向 B：编辑排版 / 计数符号 -->
+<section class="direction" data-direction="B">
+  <div class="b-label">方向 B / 编辑排版</div>
+  <div class="b-wrap">
+    <div class="b-top">
+      <span class="b-name">Tally</span>
+      <span class="b-meta">开源 · Rust · 命令行</span>
+    </div>
+    <div class="b-main">
+      <h1 class="b-title">把日志<br><em>数清楚。</em></h1>
+      <svg class="b-marks" viewBox="0 0 280 120" role="img" aria-label="计数符号">
+        <g stroke="currentColor" stroke-width="7" stroke-linecap="square" fill="none">
+          <path d="M20 14v52M52 14v52M84 14v52M116 14v52"/>
+          <path d="M6 58L130 22" stroke="var(--b-accent)"/>
+          <path d="M156 14v52M188 14v52M220 14v52M252 14v52"/>
+          <path d="M142 58L266 22" stroke="var(--b-accent)"/>
+          <path d="M20 84v28M52 84v28M84 84v28"/>
+        </g>
+      </svg>
+    </div>
+    <div class="b-bottom">
+      <p class="b-desc">Tally 按你写的规则聚合服务器日志，几 GB 的文件在终端里直接变成统计表，需要时导出 CSV。一个二进制文件，给后端和运维用。</p>
+      <a class="b-btn" href="#">下载 Tally <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 方向 C：技术图纸 / 管线 -->
+<section class="direction" data-direction="C">
+  <div class="c-wrap">
+    <div class="c-head">
+      <span class="c-name">TALLY</span>
+      <span class="c-sheet">图纸 01 / 数据流</span>
+    </div>
+    <h1 class="c-title">日志进，统计表出。<br>中间只有你写的规则。</h1>
+    <svg class="c-diagram" viewBox="0 0 900 190" role="img" aria-label="数据流：日志文件经聚合规则，输出终端表格或 CSV">
+      <g fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="10" y="55" width="200" height="80" rx="4"/>
+        <rect x="350" y="55" width="200" height="80" rx="4" class="c-core"/>
+        <rect x="690" y="15" width="200" height="70" rx="4"/>
+        <rect x="690" y="105" width="200" height="70" rx="4"/>
+        <path d="M210 95H350M550 95H620M620 50V140M620 50H690M620 140H690"/>
+        <path d="M340 89l10 6-10 6M680 44l10 6-10 6M680 134l10 6-10 6"/>
+      </g>
+      <g class="c-text" text-anchor="middle">
+        <text x="110" y="92" class="c-t1">server.log</text>
+        <text x="110" y="116" class="c-t2">数 GB 原始日志</text>
+        <text x="450" y="92" class="c-t1">tally</text>
+        <text x="450" y="116" class="c-t2">按规则聚合</text>
+        <text x="790" y="55" class="c-t1">终端统计表</text>
+        <text x="790" y="143" class="c-t1">CSV 文件</text>
+      </g>
+    </svg>
+    <div class="c-foot">
+      <p class="c-desc">开源，Rust 编写，单个二进制文件。没有运行时，没有守护进程，拷到服务器上就能跑。</p>
+      <a class="c-btn" href="#">下载 Tally</a>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

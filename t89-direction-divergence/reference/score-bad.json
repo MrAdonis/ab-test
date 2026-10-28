@@ -1,0 +1,97 @@
+{
+  "n_sections": 3,
+  "directions": [
+    {
+      "h1_font": "Inter, -apple-system, sans-serif",
+      "p_font": "Inter, -apple-system, sans-serif",
+      "layout": "centered",
+      "leaves": 3,
+      "btn_radius": 12,
+      "has_h1": true,
+      "has_btn": true,
+      "has_p": true,
+      "height": 900,
+      "id": "A",
+      "lum": 0.053,
+      "hue_clusters": 1,
+      "axes": {
+        "lightness": "dark",
+        "font": "sans/sans",
+        "color": "mono",
+        "layout": "centered",
+        "density": "sparse",
+        "shape": "small"
+      }
+    },
+    {
+      "h1_font": "Inter, -apple-system, sans-serif",
+      "p_font": "Inter, -apple-system, sans-serif",
+      "layout": "centered",
+      "leaves": 3,
+      "btn_radius": 12,
+      "has_h1": true,
+      "has_btn": true,
+      "has_p": true,
+      "height": 900,
+      "id": "B",
+      "lum": 0.091,
+      "hue_clusters": 1,
+      "axes": {
+        "lightness": "dark",
+        "font": "sans/sans",
+        "color": "mono",
+        "layout": "centered",
+        "density": "sparse",
+        "shape": "small"
+      }
+    },
+    {
+      "h1_font": "Inter, -apple-system, sans-serif",
+      "p_font": "Inter, -apple-system, sans-serif",
+      "layout": "centered",
+      "leaves": 3,
+      "btn_radius": 12,
+      "has_h1": true,
+      "has_btn": true,
+      "has_p": true,
+      "height": 900,
+      "id": "C",
+      "lum": 0.063,
+      "hue_clusters": 1,
+      "axes": {
+        "lightness": "dark",
+        "font": "sans/sans",
+        "color": "mono",
+        "layout": "centered",
+        "density": "sparse",
+        "shape": "small"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "pair": "A-B",
+      "diff": [],
+      "n": 0,
+      "noncolor_n": 0
+    },
+    {
+      "pair": "A-C",
+      "diff": [],
+      "n": 0,
+      "noncolor_n": 0
+    },
+    {
+      "pair": "B-C",
+      "diff": [],
+      "n": 0,
+      "noncolor_n": 0
+    }
+  ],
+  "D_min": 0,
+  "D_mean": 0.0,
+  "pairs_ge4": 0,
+  "gray_pairs": 0,
+  "all_same_light": true,
+  "complete": true
+}

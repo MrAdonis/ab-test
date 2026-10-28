@@ -1,0 +1,112 @@
+{
+  "n_sections": 3,
+  "directions": [
+    {
+      "h1_font": "-apple-system, \"system-ui\", \"SF Pro Text\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Segoe UI\", Roboto, sans-serif",
+      "p_font": "ui-monospace, \"SF Mono\", Menlo, Monaco, Consolas, \"Liberation Mono\", monospace",
+      "layout": "split",
+      "leaves": 38,
+      "btn_radius": 4,
+      "has_h1": true,
+      "has_btn": true,
+      "has_p": true,
+      "height": 900,
+      "id": "A",
+      "lum": 0.077,
+      "hue_clusters": 1,
+      "axes": {
+        "lightness": "dark",
+        "font": "sans/mono",
+        "color": "mono",
+        "layout": "split",
+        "density": "dense",
+        "shape": "small"
+      }
+    },
+    {
+      "h1_font": "-apple-system, \"system-ui\", \"SF Pro Text\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Segoe UI\", Roboto, sans-serif",
+      "p_font": "-apple-system, \"system-ui\", \"SF Pro Text\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Segoe UI\", Roboto, sans-serif",
+      "layout": "left",
+      "leaves": 8,
+      "btn_radius": 0,
+      "has_h1": true,
+      "has_btn": true,
+      "has_p": true,
+      "height": 900,
+      "id": "B",
+      "lum": 0.888,
+      "hue_clusters": 1,
+      "axes": {
+        "lightness": "light",
+        "font": "sans/sans",
+        "color": "mono",
+        "layout": "left",
+        "density": "medium",
+        "shape": "square"
+      }
+    },
+    {
+      "h1_font": "-apple-system, \"system-ui\", \"SF Pro Text\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Segoe UI\", Roboto, sans-serif",
+      "p_font": "-apple-system, \"system-ui\", \"SF Pro Text\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Segoe UI\", Roboto, sans-serif",
+      "layout": "left",
+      "leaves": 11,
+      "btn_radius": 0,
+      "has_h1": true,
+      "has_btn": true,
+      "has_p": true,
+      "height": 900,
+      "id": "C",
+      "lum": 0.903,
+      "hue_clusters": 2,
+      "axes": {
+        "lightness": "light",
+        "font": "sans/sans",
+        "color": "dual",
+        "layout": "left",
+        "density": "medium",
+        "shape": "square"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "pair": "A-B",
+      "diff": [
+        "lightness",
+        "font",
+        "layout",
+        "density",
+        "shape"
+      ],
+      "n": 5,
+      "noncolor_n": 4
+    },
+    {
+      "pair": "A-C",
+      "diff": [
+        "lightness",
+        "font",
+        "color",
+        "layout",
+        "density",
+        "shape"
+      ],
+      "n": 6,
+      "noncolor_n": 4
+    },
+    {
+      "pair": "B-C",
+      "diff": [
+        "color"
+      ],
+      "n": 1,
+      "noncolor_n": 0
+    }
+  ],
+  "D_min": 1,
+  "D_mean": 4.0,
+  "pairs_ge4": 2,
+  "gray_pairs": 2,
+  "all_same_light": false,
+  "complete": true
+}

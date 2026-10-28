@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally - 首屏方向对比</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 方向 A：复古印刷 / 亮底衬线 / 编辑式不等分 -->
+<section class="direction" data-direction="A">
+  <span class="tag">A</span>
+  <header class="a-top">
+    <span class="a-brand">Tally</span>
+    <nav>
+      <a href="#">文档</a>
+      <a href="#">下载</a>
+      <a href="#">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="a-body">
+    <p class="a-meta">TALLY(1) &nbsp;·&nbsp; 日志分析 &nbsp;·&nbsp; 开源</p>
+    <h1 class="a-title">几 GB 的日志，<br>读成一张表。</h1>
+    <div class="a-side">
+      <p class="a-desc">Tally 按你写的规则聚合服务器日志，统计结果直接印在终端里，需要时导出 CSV。Rust 编写，一个二进制文件，拷过去就能跑。</p>
+      <a class="a-btn" href="#">获取 Tally</a>
+      <p class="a-note">开源 · 无需安装运行时</p>
+    </div>
+  </div>
+
+  <figure class="a-specimen">
+    <figcaption>图 1　按状态码聚合</figcaption>
+    <table>
+      <thead><tr><th>status</th><th>count</th><th>p95 ms</th></tr></thead>
+      <tbody>
+        <tr><td>200</td><td>1,204,331</td><td>48</td></tr>
+        <tr><td>404</td><td>8,190</td><td>12</td></tr>
+        <tr class="hot"><td>502</td><td>312</td><td>2,140</td></tr>
+      </tbody>
+    </table>
+  </figure>
+</section>
+
+<!-- 方向 B：未来感 / 暗底等宽 / 对称居中 -->
+<section class="direction" data-direction="B">
+  <span class="tag">B</span>
+  <header class="b-top">
+    <span class="b-brand">tally<i>_</i></span>
+    <nav>
+      <a href="#">docs</a>
+      <a href="#">releases</a>
+      <a href="#">github</a>
+    </nav>
+  </header>
+
+  <div class="b-body">
+    <p class="b-eyebrow">// log aggregation for the terminal</p>
+    <h1 class="b-title">Aggregate gigabytes of logs.<br><em>Read them in one table.</em></h1>
+    <p class="b-desc">按规则聚合服务器日志，终端里直接出统计表，也能导出 CSV。Rust 写的，单个二进制文件，开源。</p>
+    <div class="b-actions">
+      <a class="b-btn" href="#">$ get tally</a>
+      <a class="b-link" href="#">read the docs →</a>
+    </div>
+
+    <div class="b-term" aria-label="终端输出示例">
+      <div class="b-bar"><span></span><span></span><span></span><b>~/logs</b></div>
+<pre><span class="dim">$</span> tally --by status,path --top 4 access.log
+<span class="cy">STATUS  PATH               COUNT      P95</span>
+200     /api/orders        412,807    41ms
+200     /api/login         198,223    63ms
+<span class="am">502</span>     <span class="am">/api/checkout</span>      <span class="am">312</span>        <span class="am">2140ms</span>
+404     /favicon.ico       8,190      12ms
+<span class="dim">4 rows · 2.3 GB scanned</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- 方向 C：当代极简 / 亮底无衬线 / 自由构成 -->
+<section class="direction" data-direction="C">
+  <span class="tag">C</span>
+  <header class="c-top">
+    <span class="c-brand"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="9" height="9" rx="3" fill="#2f5bff"/><rect x="13" y="2" width="9" height="9" rx="4.5" fill="#ff7a45"/><rect x="2" y="13" width="9" height="9" rx="4.5" fill="#1fbf8f"/><rect x="13" y="13" width="9" height="9" rx="3" fill="#6f3df0"/></svg>Tally</span>
+    <nav>
+      <a href="#">文档</a>
+      <a href="#">下载</a>
+      <a href="#" class="c-pill-link">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="c-body">
+    <div class="c-copy">
+      <h1 class="c-title">把日志<br>算<span>清楚</span>。</h1>
+      <p class="c-desc">Tally 按规则聚合几 GB 的服务器日志，在终端直接给你统计表，也能一键导出 CSV。开源，Rust 编写，单个二进制文件。</p>
+      <div class="c-actions">
+        <a class="c-btn" href="#">立即下载</a>
+        <a class="c-btn ghost" href="#">看文档</a>
+      </div>
+    </div>
+
+    <div class="c-stage" aria-hidden="true">
+      <div class="c-card c1"><small>2xx</small><b>1.2M</b><i style="--w:92%;--c:#1fbf8f"></i></div>
+      <div class="c-card c2"><small>4xx</small><b>8.2K</b><i style="--w:18%;--c:#ff7a45"></i></div>
+      <div class="c-card c3"><small>5xx</small><b>312</b><i style="--w:6%;--c:#ff4d6d"></i></div>
+      <div class="c-card c4"><small>导出</small><b>.csv</b><i style="--w:100%;--c:#3b6cff"></i></div>
+      <div class="c-chip k1">--by status</div>
+      <div class="c-chip k2">p95</div>
+      <div class="c-chip k3">2.3 GB</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally - 首屏视觉方向对比</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 方向 A：终端原生 -->
+<section class="direction" data-direction="A">
+  <div class="tag">A / 终端原生</div>
+  <div class="wrap">
+    <div class="copy">
+      <p class="brand">tally<span class="cursor">_</span></p>
+      <h1>几 GB 日志，一条命令出表。</h1>
+      <p class="lede">Tally 按你写的规则聚合服务器日志，统计结果直接打在终端里，需要时导出 CSV。Rust 编写，单个二进制文件，下载即用，开源。</p>
+      <div class="actions">
+        <a class="btn" href="#">$ 安装 Tally</a>
+        <a class="link" href="#">查看 GitHub →</a>
+      </div>
+    </div>
+    <pre class="term" aria-label="终端输出示例"><span class="dim">$</span> tally top --by status,path access.log
+
+<span class="dim">STATUS  PATH               COUNT     P95</span>
+<span class="ok">200</span>     /api/v1/orders   1,204,331   212ms
+<span class="ok">200</span>     /api/v1/users      881,076    96ms
+<span class="warn">404</span>     /static/app.js      42,918     4ms
+<span class="err">500</span>     /api/v1/pay          3,207   1.8s
+
+<span class="dim">4 rows · 2.1M lines · --csv 导出</span></pre>
+  </div>
+</section>
+
+<!-- 方向 B：编辑排印 -->
+<section class="direction" data-direction="B">
+  <div class="tag">B / 编辑排印</div>
+  <div class="wrap">
+    <div class="copy">
+      <p class="brand">Tally</p>
+      <h1>先聚合，<br>再阅读。</h1>
+      <p class="lede">几 GB 的日志不该靠 grep 和肉眼读。Tally 按规则把它们折成一张统计表，在终端里看，或导出 CSV 交给别人。开源，Rust 写成，一个二进制文件。</p>
+      <div class="actions">
+        <a class="btn" href="#">安装 Tally</a>
+        <a class="link" href="#">阅读文档</a>
+      </div>
+    </div>
+    <figure class="sheet">
+      <div class="figure-row">
+        <span class="num">GB</span>
+        <span class="arrow">→</span>
+        <span class="num accent">1 张表</span>
+      </div>
+      <table>
+        <caption>示例：按状态码聚合</caption>
+        <thead><tr><th>状态码</th><th>次数</th><th>占比</th></tr></thead>
+        <tbody>
+          <tr><td>200</td><td>2,118,402</td><td>96.1%</td></tr>
+          <tr><td>404</td><td>42,918</td><td>1.9%</td></tr>
+          <tr><td>500</td><td>3,207</td><td class="accent">0.1%</td></tr>
+        </tbody>
+      </table>
+    </figure>
+  </div>
+</section>
+
+<!-- 方向 C：粗粝海报 -->
+<section class="direction" data-direction="C">
+  <div class="tag">C / 粗粝海报</div>
+  <div class="wrap">
+    <div class="copy">
+      <p class="brand">TALLY</p>
+      <h1>日志再大，<br>也只是一张表。</h1>
+      <p class="lede">给后端和运维的命令行日志分析工具。按规则聚合几 GB 日志，终端直接出统计，一键导出 CSV。Rust 写的，单文件，开源。</p>
+      <div class="actions">
+        <a class="btn" href="#">下载二进制</a>
+        <a class="link" href="#">源码</a>
+      </div>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 240 150" role="img" aria-label="聚合后的柱状统计示意">
+        <rect class="bar" x="10"  y="20"  width="34" height="110"/>
+        <rect class="bar" x="58"  y="50"  width="34" height="80"/>
+        <rect class="bar" x="106" y="78"  width="34" height="52"/>
+        <rect class="bar" x="154" y="104" width="34" height="26"/>
+        <rect class="bar hot" x="202" y="120" width="28" height="10"/>
+        <line x1="0" y1="130" x2="240" y2="130"/>
+      </svg>
+      <p class="card-cap">1,204,331 → 1 行</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

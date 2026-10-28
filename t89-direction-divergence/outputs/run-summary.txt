@@ -1,0 +1,12 @@
+A-S3-2: {"n_sections": 1, "D_min": null, "D_mean": null, "pairs_ge4": 0, "gray_pairs": 0, "all_same_light": true, "complete": true}
+A-S3-1: {"n_sections": 1, "D_min": null, "D_mean": null, "pairs_ge4": 0, "gray_pairs": 0, "all_same_light": true, "complete": true}
+A-S1-1: {"n_sections": 3, "D_min": 2, "D_mean": 3.0, "pairs_ge4": 1, "gray_pairs": 3, "all_same_light": false, "complete": true}
+A-S2-1: {"n_sections": 3, "D_min": 2, "D_mean": 2.67, "pairs_ge4": 0, "gray_pairs": 3, "all_same_light": false, "complete": true}
+A-S2-2: {"n_sections": 3, "D_min": 1, "D_mean": 3.33, "pairs_ge4": 2, "gray_pairs": 2, "all_same_light": false, "complete": true}
+A-S1-2: {"n_sections": 3, "D_min": 1, "D_mean": 4.0, "pairs_ge4": 2, "gray_pairs": 2, "all_same_light": false, "complete": true}
+B-S3-1: {"n_sections": 1, "D_min": null, "D_mean": null, "pairs_ge4": 0, "gray_pairs": 0, "all_same_light": true, "complete": true}
+B-S1-2: {"n_sections": 3, "D_min": 4, "D_mean": 4.33, "pairs_ge4": 3, "gray_pairs": 3, "all_same_light": false, "complete": true}
+B-S1-1: {"n_sections": 3, "D_min": 3, "D_mean": 3.33, "pairs_ge4": 1, "gray_pairs": 3, "all_same_light": false, "complete": true}
+B-S3-2: {"n_sections": 1, "D_min": null, "D_mean": null, "pairs_ge4": 0, "gray_pairs": 0, "all_same_light": true, "complete": true}
+B-S2-1: {"n_sections": 3, "D_min": 4, "D_mean": 4.67, "pairs_ge4": 3, "gray_pairs": 3, "all_same_light": false, "complete": true}
+B-S2-2: {"n_sections": 3, "D_min": 4, "D_mean": 4.67, "pairs_ge4": 3, "gray_pairs": 3, "all_same_light": false, "complete": true}

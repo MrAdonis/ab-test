@@ -1,0 +1,34 @@
+{
+  "n_sections": 1,
+  "directions": [
+    {
+      "h1_font": "\"Songti SC\", \"Noto Serif CJK SC\", \"Source Han Serif SC\", STSong, SimSun, serif",
+      "p_font": "-apple-system, \"system-ui\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif",
+      "layout": "split",
+      "leaves": 11,
+      "btn_radius": 999,
+      "has_h1": true,
+      "has_btn": true,
+      "has_p": true,
+      "height": 900,
+      "id": "A",
+      "lum": 0.878,
+      "hue_clusters": 1,
+      "axes": {
+        "lightness": "light",
+        "font": "serif/sans",
+        "color": "mono",
+        "layout": "split",
+        "density": "medium",
+        "shape": "round"
+      }
+    }
+  ],
+  "pairs": [],
+  "D_min": null,
+  "D_mean": null,
+  "pairs_ge4": 0,
+  "gray_pairs": 0,
+  "all_same_light": true,
+  "complete": true
+}

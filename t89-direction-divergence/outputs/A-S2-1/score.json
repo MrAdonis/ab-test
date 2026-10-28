@@ -1,0 +1,108 @@
+{
+  "n_sections": 3,
+  "directions": [
+    {
+      "h1_font": "\"Songti SC\", STSong, \"Noto Serif CJK SC\", \"Source Han Serif SC\", SimSun, serif",
+      "p_font": "\"Songti SC\", STSong, \"Noto Serif CJK SC\", \"Source Han Serif SC\", SimSun, serif",
+      "layout": "split",
+      "leaves": 7,
+      "btn_radius": 2,
+      "has_h1": true,
+      "has_btn": true,
+      "has_p": true,
+      "height": 900,
+      "id": "A",
+      "lum": 0.872,
+      "hue_clusters": 1,
+      "axes": {
+        "lightness": "light",
+        "font": "serif/serif",
+        "color": "mono",
+        "layout": "split",
+        "density": "medium",
+        "shape": "small"
+      }
+    },
+    {
+      "h1_font": "-apple-system, \"system-ui\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", sans-serif",
+      "p_font": "-apple-system, \"system-ui\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", sans-serif",
+      "layout": "split",
+      "leaves": 13,
+      "btn_radius": 999,
+      "has_h1": true,
+      "has_btn": true,
+      "has_p": true,
+      "height": 900,
+      "id": "B",
+      "lum": 0.944,
+      "hue_clusters": 1,
+      "axes": {
+        "lightness": "light",
+        "font": "sans/sans",
+        "color": "mono",
+        "layout": "split",
+        "density": "medium",
+        "shape": "round"
+      }
+    },
+    {
+      "h1_font": "-apple-system, \"system-ui\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", sans-serif",
+      "p_font": "-apple-system, \"system-ui\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", sans-serif",
+      "layout": "split",
+      "leaves": 5,
+      "btn_radius": 4,
+      "has_h1": true,
+      "has_btn": true,
+      "has_p": true,
+      "height": 900,
+      "id": "C",
+      "lum": 0.25,
+      "hue_clusters": 1,
+      "axes": {
+        "lightness": "dark",
+        "font": "sans/sans",
+        "color": "mono",
+        "layout": "split",
+        "density": "sparse",
+        "shape": "small"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "pair": "A-B",
+      "diff": [
+        "font",
+        "shape"
+      ],
+      "n": 2,
+      "noncolor_n": 2
+    },
+    {
+      "pair": "A-C",
+      "diff": [
+        "lightness",
+        "font",
+        "density"
+      ],
+      "n": 3,
+      "noncolor_n": 2
+    },
+    {
+      "pair": "B-C",
+      "diff": [
+        "lightness",
+        "density",
+        "shape"
+      ],
+      "n": 3,
+      "noncolor_n": 2
+    }
+  ],
+  "D_min": 2,
+  "D_mean": 2.67,
+  "pairs_ge4": 0,
+  "gray_pairs": 3,
+  "all_same_light": false,
+  "complete": true
+}

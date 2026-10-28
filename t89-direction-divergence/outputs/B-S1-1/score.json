@@ -1,0 +1,110 @@
+{
+  "n_sections": 3,
+  "directions": [
+    {
+      "h1_font": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, \"Songti SC\", \"Noto Serif CJK SC\", Georgia, serif",
+      "p_font": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, \"Songti SC\", \"Noto Serif CJK SC\", Georgia, serif",
+      "layout": "left",
+      "leaves": 23,
+      "btn_radius": 0,
+      "has_h1": true,
+      "has_btn": true,
+      "has_p": true,
+      "height": 900,
+      "id": "A",
+      "lum": 0.912,
+      "hue_clusters": 0,
+      "axes": {
+        "lightness": "light",
+        "font": "serif/serif",
+        "color": "mono",
+        "layout": "left",
+        "density": "dense",
+        "shape": "square"
+      }
+    },
+    {
+      "h1_font": "ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace",
+      "p_font": "ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace",
+      "layout": "centered",
+      "leaves": 20,
+      "btn_radius": 0,
+      "has_h1": true,
+      "has_btn": true,
+      "has_p": true,
+      "height": 900,
+      "id": "B",
+      "lum": 0.077,
+      "hue_clusters": 1,
+      "axes": {
+        "lightness": "dark",
+        "font": "mono/mono",
+        "color": "mono",
+        "layout": "centered",
+        "density": "dense",
+        "shape": "square"
+      }
+    },
+    {
+      "h1_font": "system-ui, -apple-system, \"Helvetica Neue\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "p_font": "system-ui, -apple-system, \"Helvetica Neue\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "layout": "split",
+      "leaves": 21,
+      "btn_radius": 0,
+      "has_h1": true,
+      "has_btn": true,
+      "has_p": true,
+      "height": 902,
+      "id": "C",
+      "lum": 0.926,
+      "hue_clusters": 3,
+      "axes": {
+        "lightness": "light",
+        "font": "sans/sans",
+        "color": "multi",
+        "layout": "split",
+        "density": "dense",
+        "shape": "square"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "pair": "A-B",
+      "diff": [
+        "lightness",
+        "font",
+        "layout"
+      ],
+      "n": 3,
+      "noncolor_n": 2
+    },
+    {
+      "pair": "A-C",
+      "diff": [
+        "font",
+        "color",
+        "layout"
+      ],
+      "n": 3,
+      "noncolor_n": 2
+    },
+    {
+      "pair": "B-C",
+      "diff": [
+        "lightness",
+        "font",
+        "color",
+        "layout"
+      ],
+      "n": 4,
+      "noncolor_n": 2
+    }
+  ],
+  "D_min": 3,
+  "D_mean": 3.33,
+  "pairs_ge4": 1,
+  "gray_pairs": 3,
+  "all_same_light": false,
+  "complete": true
+}

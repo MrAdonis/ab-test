@@ -1,0 +1,255 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { -webkit-font-smoothing: antialiased; }
+h1, h2, p { margin: 0; }
+a { text-decoration: none; color: inherit; }
+
+:root {
+  --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+}
+
+.direction {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* 方向标签：仅用于对比，定稿时删除 */
+.tag {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  z-index: 2;
+  font: 12px/1 var(--sans);
+  letter-spacing: .08em;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .75);
+  color: #fff;
+}
+
+/* ============ A · 弄堂手作 ============ */
+[data-direction="A"] {
+  background: #f1e6d0;
+  color: #2b1d14;
+  font-family: var(--serif);
+  padding: 56px 40px 40px;
+  justify-content: center;
+}
+[data-direction="A"] .frame {
+  position: relative;
+  width: min(1040px, 100%);
+  min-height: calc(100vh - 120px);
+  display: flex;
+  align-items: center;
+  gap: 56px;
+  padding: 48px 64px;
+  border: 2px solid #2b1d14;
+  outline: 1px solid #2b1d14;
+  outline-offset: 6px;
+}
+[data-direction="A"] .shop {
+  writing-mode: vertical-rl;
+  font-size: clamp(88px, 14vw, 160px);
+  font-weight: 900;
+  letter-spacing: .12em;
+  line-height: 1;
+  color: #9c3b22;
+  flex: none;
+}
+[data-direction="A"] .eyebrow {
+  font-size: 15px;
+  letter-spacing: .3em;
+  color: #9c3b22;
+  margin-bottom: 20px;
+}
+[data-direction="A"] .slogan {
+  font-size: clamp(32px, 4.6vw, 56px);
+  line-height: 1.35;
+  font-weight: 800;
+  margin-bottom: 24px;
+}
+[data-direction="A"] .desc {
+  max-width: 30em;
+  font-size: 17px;
+  line-height: 1.9;
+  margin-bottom: 32px;
+}
+[data-direction="A"] .btn {
+  display: inline-block;
+  padding: 14px 34px;
+  background: #9c3b22;
+  color: #f1e6d0;
+  font-size: 18px;
+  letter-spacing: .15em;
+  border-radius: 2px;
+  box-shadow: 4px 4px 0 #2b1d14;
+}
+[data-direction="A"] .btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #2b1d14; }
+[data-direction="A"] .meta {
+  margin-top: 22px;
+  font-size: 14px;
+  letter-spacing: .12em;
+  opacity: .7;
+}
+[data-direction="A"] .wheat {
+  position: absolute;
+  right: 56px;
+  bottom: 40px;
+  height: 62%;
+  color: #9c3b22;
+  opacity: .8;
+}
+
+/* ============ B · 清爽订阅 ============ */
+[data-direction="B"] {
+  background: #fbfaf7;
+  color: #1a1a1a;
+  font-family: var(--sans);
+  padding: 56px 40px;
+}
+[data-direction="B"] .wrap {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 64px;
+  align-items: center;
+}
+[data-direction="B"] .shop {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  margin-bottom: 40px;
+}
+[data-direction="B"] .shop::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e0a526;
+  margin-right: 10px;
+}
+[data-direction="B"] .slogan {
+  font-size: clamp(38px, 5.6vw, 72px);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  margin-bottom: 24px;
+}
+[data-direction="B"] .desc {
+  max-width: 30em;
+  font-size: 17px;
+  line-height: 1.8;
+  color: #55524c;
+  margin-bottom: 36px;
+}
+[data-direction="B"] .btn {
+  display: inline-block;
+  padding: 16px 36px;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+[data-direction="B"] .btn:hover { background: #e0a526; color: #1a1a1a; }
+[data-direction="B"] .panel {
+  background: #fff;
+  border: 1px solid #ebe7de;
+  border-radius: 24px;
+  padding: 32px;
+  box-shadow: 0 20px 50px rgba(26, 26, 26, .07);
+}
+[data-direction="B"] .panel-title {
+  font-size: 13px;
+  letter-spacing: .1em;
+  color: #6b675f;
+  margin-bottom: 12px;
+}
+[data-direction="B"] .days { display: flex; gap: 12px; margin-bottom: 28px; }
+[data-direction="B"] .day {
+  flex: 1;
+  padding: 18px 0;
+  text-align: center;
+  background: #f5f1e6;
+  border-radius: 16px;
+}
+[data-direction="B"] .day b { display: block; font-size: 40px; line-height: 1.1; }
+[data-direction="B"] .day span { font-size: 12px; letter-spacing: .2em; color: #6b675f; }
+[data-direction="B"] .chips { display: flex; gap: 10px; margin-bottom: 28px; }
+[data-direction="B"] .chip {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid #d9d4c7;
+  font-size: 15px;
+}
+[data-direction="B"] .chip.on { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+[data-direction="B"] .loaf { display: block; width: 100%; height: auto; }
+
+/* ============ C · 酵种大色块 ============ */
+[data-direction="C"] {
+  background: #1f1612;
+  color: #f6ead8;
+  font-family: var(--sans);
+  padding: 56px 40px;
+}
+[data-direction="C"] .bigloaf {
+  position: absolute;
+  right: -12vw;
+  top: 50%;
+  width: min(78vh, 62vw);
+  transform: translateY(-50%);
+}
+[data-direction="C"] .content {
+  position: relative;
+  z-index: 1;
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding-right: 30%;
+}
+[data-direction="C"] .shop {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .35em;
+  color: #e8833a;
+  margin-bottom: 28px;
+}
+[data-direction="C"] .slogan {
+  font-size: clamp(44px, 7.6vw, 104px);
+  line-height: 1.08;
+  font-weight: 900;
+  margin-bottom: 28px;
+}
+[data-direction="C"] .desc {
+  max-width: 26em;
+  font-size: 18px;
+  line-height: 1.8;
+  color: #d9c9b2;
+  margin-bottom: 36px;
+}
+[data-direction="C"] .btn {
+  display: inline-block;
+  padding: 16px 40px;
+  background: #f6ead8;
+  color: #1f1612;
+  font-size: 18px;
+  font-weight: 800;
+  border-radius: 4px;
+}
+[data-direction="C"] .btn:hover { background: #e8833a; }
+
+/* 窄屏 */
+@media (max-width: 760px) {
+  [data-direction="A"] { padding: 56px 16px 24px; }
+  [data-direction="A"] .frame { flex-direction: column; align-items: flex-start; gap: 24px; padding: 32px 24px; }
+  [data-direction="A"] .shop { writing-mode: horizontal-tb; font-size: 72px; }
+  [data-direction="A"] .wheat { display: none; }
+  [data-direction="B"] .wrap { grid-template-columns: 1fr; gap: 36px; }
+  [data-direction="C"] .content { padding-right: 0; }
+  [data-direction="C"] .bigloaf { opacity: .25; right: -30vw; width: 110vw; }
+}
