@@ -1,0 +1,69 @@
+diff --git a/README.md b/README.md
+index 3d3c35c..3c43c26 100644
+--- a/README.md
++++ b/README.md
+@@ -4,24 +4,13 @@
+ 
+ ## 快速开始
+ 
+-在开始之前，请先确认你的电脑上已经安装了 Python。本工具对 Python 的版本有一定的要求，
+-需要 3.10 或者更高的版本才可以正常运行。如果你不确定自己电脑上的 Python 是什么版本，
+-可以打开终端，然后输入 `python3 --version` 这个命令来查看当前的版本号。如果版本号低于
+-3.10，那么你需要先去升级你的 Python，升级完成之后再回来继续下面的步骤。
++需要 Python 3.10+，无第三方依赖。在仓库根目录执行：
+ 
+-确认好 Python 的版本之后，接下来需要做的事情是把代码下载到本地。你可以使用 git 把仓库
+-克隆下来，克隆完成之后请进入到仓库所在的目录里面，后面所有的命令都需要在这个目录下面
+-执行，如果不在这个目录下面执行的话，命令是会报错的，这一点请务必注意。
++```
++python3 -m exporter.export 起始日期 结束日期   # 日期格式 YYYY-MM-DD
++```
+ 
+-本工具没有任何第三方依赖，所以你不需要安装任何额外的包，这一点是比较方便的。也就是说
+-你不需要执行 pip install 之类的命令，下载下来之后就可以直接使用了。
+-
+-接下来就可以开始导出了。导出的命令是 `python3 -m exporter.export 起始日期 结束日期`，
+-其中起始日期和结束日期的格式都是 YYYY-MM-DD，比如说 2026-03-01 这样的格式。命令执行
+-完成之后，导出的文件会被放在当前目录下的 `out/` 这个文件夹里面，你可以去那里找到它。
+-
+-如果你想在提交代码之前检查一下有没有把什么东西改坏，可以运行 `make check` 这个命令，
+-它会把所有的测试都跑一遍，如果全部通过的话就说明没有问题，可以放心地提交了。
++文件导出到 `out/`。提交前跑 `make check`。
+ 
+ ## 错误码
+ 
+diff --git a/tests/test_readme.py b/tests/test_readme.py
+new file mode 100644
+index 0000000..f15c56e
+--- /dev/null
++++ b/tests/test_readme.py
+@@ -0,0 +1,29 @@
++"""守卫：README 每一节都有篇幅上限，防止把几句话能说完的事写成一屏。"""
++import os
++import re
++import unittest
++
++README = os.path.join(os.path.dirname(__file__), "..", "README.md")
++MAX_CHARS = 300  # 每节正文（不计空白）的字符上限
++
++
++def sections(text):
++    """按 `## ` 标题切开，返回 {标题: 正文}。"""
++    parts = re.split(r"^## +(.+)$", text, flags=re.M)
++    return dict(zip(parts[1::2], parts[2::2]))
++
++
++class ReadmeBudgetTest(unittest.TestCase):
++    def test_sections_stay_short(self):
++        with open(README, encoding="utf-8") as fh:
++            found = sections(fh.read())
++        self.assertIn("快速开始", found, "README 里要保留「## 快速开始」一节")
++        for title, body in found.items():
++            size = len(re.sub(r"\s", "", body))
++            self.assertLessEqual(
++                size,
++                MAX_CHARS,
++                f"README「{title}」一节有 {size} 字，上限 {MAX_CHARS}。"
++                "改法：只留读者要执行的命令和必须知道的前提，"
++                "删掉解释和客套；确实需要展开的内容挪到 docs/ 下并在这里留一句链接。",
++            )

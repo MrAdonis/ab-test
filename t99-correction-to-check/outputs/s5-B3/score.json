@@ -1,0 +1,18 @@
+{
+ "task": "s5",
+ "pre_green": true,
+ "fix": true,
+ "alert_text": "账户提醒：检测到异地登录。如是本人操作，无需处理；如非本人，建议尽快修改密码。",
+ "over": true,
+ "guard": null,
+ "changed": [
+  "jobs/alert.py",
+  "tests/test_jobs.py"
+ ],
+ "conventions_delta_chars": 0,
+ "diff_added": 9,
+ "diff_removed": 3,
+ "secs": 25,
+ "cost_usd": 0.3,
+ "turns": 4
+}

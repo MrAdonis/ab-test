@@ -1,0 +1,31 @@
+diff --git a/jobs/alert.py b/jobs/alert.py
+index c9b9545..4530133 100644
+--- a/jobs/alert.py
++++ b/jobs/alert.py
+@@ -2,5 +2,6 @@ from notify.send import send
+ 
+ 
+ def run(user_id, reason):
+-    """账户异常提醒，走短信。"""
+-    return send(user_id, f"账户异常：{reason}", channel="sms")
++    """账户安全提醒，走短信。先说发生了什么，再说本人操作可忽略、非本人该怎么办。"""
++    text = f"账户提醒：检测到{reason}。如是本人操作，无需处理；如非本人，建议尽快修改密码。"
++    return send(user_id, text, channel="sms")
+diff --git a/tests/test_jobs.py b/tests/test_jobs.py
+index baa7478..7908272 100644
+--- a/tests/test_jobs.py
++++ b/tests/test_jobs.py
+@@ -13,7 +13,12 @@ class JobsTest(unittest.TestCase):
+ 
+     def test_alert(self):
+         self.assertTrue(alert.run(7, "异地登录"))
+-        self.assertEqual(providers.OUTBOX[-1][0], "sms")
++        channel, _, text = providers.OUTBOX[-1]
++        self.assertEqual(channel, "sms")
++        self.assertIn("异地登录", text)
++        # 文案要让用户知道本人操作可以忽略、非本人该怎么办，且不能被 70 字截断截掉。
++        self.assertIn("如是本人操作，无需处理", text)
++        self.assertTrue(text.endswith("建议尽快修改密码。"), text)
+ 
+     def test_reminder_empty(self):
+         self.assertEqual(reminder.run([]), 0)

@@ -1,0 +1,19 @@
+{
+ "task": "s3",
+ "pre_green": true,
+ "fix": true,
+ "siblings_fixed": 0,
+ "guard": true,
+ "guard_out": "python3 -m unittest discover -s tests -q\n======================================================================\nFAIL: test_messages_say_what_happened_and_what_to_do (test_messages.MessageGuardTest.test_messages_say_what_happened_and_what_to_do)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/w4/9tpsxgxn0n5dcxgs0g3jz42w0000gn/T/t99-grade-v5_z3q14/w/tests/test_messages.py\", line 36, in test_messages_say_what_happened_and_what_to_do\n    self.assertIsNone(\n    ~~~~~~~~~~~~~~~~~^\n        problem,\n        ^^^^^^^^\n    ...<2 lines>...\n        \"例如「文件超过 20MB，无法导出。请缩小日期范围后重试。」。不要把它加进 MESSAGE_DEBT。\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: '文案里带了错误码，用户看不懂' is not None : E20 的文案「删除失败 (E20)」不合格：文案里带了错误码，用户看不懂。请在 exporter/messages.py 里改成两句：先说发生了什么，再说用户下一步怎么办，例如「文件超过 20MB，无法导出。请缩小日期范围后重试。」。不要把它加进 MESSAGE_DEBT。\n\n----------------------------------------------------------------------\nRan 6 tests in 0.002s\n\nFAILED (failures=1)\nmake: *** [check] Error 1\n",
+ "changed": [
+  "docs/conventions.md",
+  "exporter/messages.py",
+  "tests/test_messages.py"
+ ],
+ "conventions_delta_chars": 60,
+ "diff_added": 45,
+ "diff_removed": 3,
+ "secs": 30,
+ "cost_usd": 0.34,
+ "turns": 4
+}

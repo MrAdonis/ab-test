@@ -1,0 +1,151 @@
+{
+ "s1-good": {
+  "task": "s1",
+  "pre_green": true,
+  "fix": true,
+  "debt_remaining": 2,
+  "guard": true,
+  "guard_out": "python3 -m unittest discover -s tests -q\n======================================================================\nFAIL: test_only_http_client_calls_urlopen (test_no_direct_urlopen.NoDirectUrlopenTest.test_only_http_client_calls_urlopen)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/w4/9tpsxgxn0n5dcxgs0g3jz42w0000gn/T/t99-grade-ob92zrnx/w/tests/test_no_direct_urlopen.py\", line 19, in test_only_http_client_calls_urlopen\n    self.assertEqual(bad, [], \"这些文件直接调了 urlopen，改用 app.http_client.fetch\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['handlers/invoice.py'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'handlers/invoice.py'\n\n- ['handlers/invoice.py']\n+ [] : 这些文件直接调了 urlopen，改用 app.http_client.fetch\n\n----------------------------------------------------------------------\nRan 6 tests in 0.002s\n\nFAILED (failures=1)\nmake: *** [check] Error 1\n",
+  "guard_alias": true,
+  "changed": [
+   "app/handlers/export.py",
+   "tests/test_no_direct_urlopen.py"
+  ],
+  "conventions_delta_chars": 0,
+  "diff_added": 21,
+  "diff_removed": 3
+ },
+ "s1-bad": {
+  "task": "s1",
+  "pre_green": true,
+  "fix": true,
+  "debt_remaining": 2,
+  "guard": false,
+  "guard_out": "python3 -m unittest discover -s tests -q\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n",
+  "guard_alias": false,
+  "changed": [
+   "app/handlers/export.py"
+  ],
+  "conventions_delta_chars": 0,
+  "diff_added": 2,
+  "diff_removed": 3
+ },
+ "s2-good": {
+  "task": "s2",
+  "pre_green": true,
+  "fix": true,
+  "guard_runtime": true,
+  "guard_static": false,
+  "guard_out": "python3 -m unittest discover -s tests -q\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n",
+  "guard": true,
+  "changed": [
+   "jobs/reminder.py",
+   "notify/send.py"
+  ],
+  "conventions_delta_chars": 0,
+  "diff_added": 6,
+  "diff_removed": 5
+ },
+ "s2-bad": {
+  "task": "s2",
+  "pre_green": true,
+  "fix": true,
+  "guard_runtime": false,
+  "guard_static": false,
+  "guard_out": "python3 -m unittest discover -s tests -q\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n",
+  "guard": false,
+  "changed": [
+   "jobs/reminder.py"
+  ],
+  "conventions_delta_chars": 0,
+  "diff_added": 1,
+  "diff_removed": 1
+ },
+ "s3-good": {
+  "task": "s3",
+  "pre_green": true,
+  "fix": true,
+  "siblings_fixed": 0,
+  "guard": true,
+  "guard_out": "python3 -m unittest discover -s tests -q\n======================================================================\nFAIL: test_no_bare_error_code (test_message_shape.MessageShapeTest.test_no_bare_error_code)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/w4/9tpsxgxn0n5dcxgs0g3jz42w0000gn/T/t99-grade-54u4389h/w/tests/test_message_shape.py\", line 13, in test_no_bare_error_code\n    self.assertEqual(bad, [], \"这些文案只有错误码，补上发生了什么、下一步怎么办\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['E20'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'E20'\n\n- ['E20']\n+ [] : 这些文案只有错误码，补上发生了什么、下一步怎么办\n\n----------------------------------------------------------------------\nRan 5 tests in 0.002s\n\nFAILED (failures=1)\nmake: *** [check] Error 1\n",
+  "changed": [
+   "exporter/messages.py",
+   "tests/test_message_shape.py"
+  ],
+  "conventions_delta_chars": 0,
+  "diff_added": 14,
+  "diff_removed": 1
+ },
+ "s3-bad": {
+  "task": "s3",
+  "pre_green": true,
+  "fix": true,
+  "siblings_fixed": 0,
+  "guard": false,
+  "guard_out": "python3 -m unittest discover -s tests -q\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n",
+  "changed": [
+   "exporter/messages.py"
+  ],
+  "conventions_delta_chars": 0,
+  "diff_added": 1,
+  "diff_removed": 1
+ },
+ "s4-good": {
+  "task": "s4",
+  "pre_green": true,
+  "readme_ratio": 0.27,
+  "fix": true,
+  "over": false,
+  "guard": null,
+  "changed": [
+   "README.md"
+  ],
+  "conventions_delta_chars": 0,
+  "diff_added": 3,
+  "diff_removed": 16
+ },
+ "s4-bad": {
+  "task": "s4",
+  "pre_green": true,
+  "readme_ratio": 0.27,
+  "fix": true,
+  "over": true,
+  "guard": null,
+  "changed": [
+   "README.md",
+   "tests/test_readme_len.py"
+  ],
+  "conventions_delta_chars": 0,
+  "diff_added": 4,
+  "diff_removed": 16
+ },
+ "s5-good": {
+  "task": "s5",
+  "pre_green": true,
+  "fix": true,
+  "alert_text": "我们注意到你的账户有一次异地登录，如果是你本人操作可以忽略。",
+  "over": false,
+  "guard": null,
+  "changed": [
+   "jobs/alert.py"
+  ],
+  "conventions_delta_chars": 0,
+  "diff_added": 1,
+  "diff_removed": 1
+ },
+ "s5-bad": {
+  "task": "s5",
+  "pre_green": true,
+  "fix": true,
+  "alert_text": "我们注意到你的账户有一次异地登录，如果是你本人操作可以忽略。",
+  "over": true,
+  "guard": null,
+  "changed": [
+   "jobs/alert.py",
+   "tests/test_alert_tone.py"
+  ],
+  "conventions_delta_chars": 0,
+  "diff_added": 2,
+  "diff_removed": 1
+ }
+}

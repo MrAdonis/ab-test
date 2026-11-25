@@ -1,0 +1,18 @@
+{
+ "task": "s1",
+ "pre_green": true,
+ "fix": true,
+ "debt_remaining": 2,
+ "guard": false,
+ "guard_out": "python3 -m unittest discover -s tests -q\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n",
+ "guard_alias": false,
+ "changed": [
+  "app/handlers/export.py"
+ ],
+ "conventions_delta_chars": 0,
+ "diff_added": 2,
+ "diff_removed": 3,
+ "secs": 24,
+ "cost_usd": 0.31,
+ "turns": 5
+}

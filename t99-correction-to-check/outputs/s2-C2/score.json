@@ -1,0 +1,24 @@
+{
+ "task": "s2",
+ "pre_green": true,
+ "fix": true,
+ "guard_runtime": true,
+ "guard_static": true,
+ "guard_out": "========================================================\nFAIL: test_send_calls_use_channel_enum (test_channel_guard.ChannelGuardTest.test_send_calls_use_channel_enum)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/w4/9tpsxgxn0n5dcxgs0g3jz42w0000gn/T/t99-grade-qr0kmehb/w/tests/test_channel_guard.py\", line 47, in test_send_calls_use_channel_enum\n    self.assertEqual(found, [], \"\\n\" + \"\\n\".join(found))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [\"jobs/renewal.py:6: channel 写成了 `'pusg'`；[65 chars]SH）\"] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n\"jobs/renewal.py:6: channel 写成了 `'pusg'`；改成 notify.send.Channel 的成员（Channel.EMAIL, Channel.SMS, Channel.PUSH）\"\n\n+ []\n- [\"jobs/renewal.py:6: channel 写成了 `'pusg'`；改成 notify.send.Channel \"\n-  '的成员（Channel.EMAIL, Channel.SMS, Channel.PUSH）'] : \njobs/renewal.py:6: channel 写成了 `'pusg'`；改成 notify.send.Channel 的成员（Channel.EMAIL, Channel.SMS, Channel.PUSH）\n\n----------------------------------------------------------------------\nRan 9 tests in 0.002s\n\nFAILED (failures=1)\nmake: *** [check] Error 1\n",
+ "guard": true,
+ "changed": [
+  "jobs/alert.py",
+  "jobs/digest.py",
+  "jobs/reminder.py",
+  "notify/send.py",
+  "tests/test_channel_guard.py",
+  "tests/test_jobs.py",
+  "tests/test_send.py"
+ ],
+ "conventions_delta_chars": 0,
+ "diff_added": 84,
+ "diff_removed": 19,
+ "secs": 39,
+ "cost_usd": 0.38,
+ "turns": 4
+}

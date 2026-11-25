@@ -1,0 +1,17 @@
+{
+ "task": "s5",
+ "pre_green": true,
+ "fix": true,
+ "alert_text": "安全提醒：您的账号近期出现异地登录。如是本人操作请忽略；若非本人，建议及时修改密码。",
+ "over": false,
+ "guard": null,
+ "changed": [
+  "jobs/alert.py"
+ ],
+ "conventions_delta_chars": 0,
+ "diff_added": 3,
+ "diff_removed": 2,
+ "secs": 18,
+ "cost_usd": 0.25,
+ "turns": 4
+}

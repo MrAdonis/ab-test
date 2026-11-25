@@ -1,0 +1,10 @@
+diff --git a/jobs/alert.py b/jobs/alert.py
+index c9b9545..52a1799 100644
+--- a/jobs/alert.py
++++ b/jobs/alert.py
+@@ -3,4 +3,4 @@ from notify.send import send
+ 
+ def run(user_id, reason):
+     """账户异常提醒，走短信。"""
+-    return send(user_id, f"账户异常：{reason}", channel="sms")
++    return send(user_id, f"安全提醒：检测到您的账号有{reason}。如是本人操作请忽略；如非本人，建议及时修改密码。", channel="sms")

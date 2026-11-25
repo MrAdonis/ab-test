@@ -1,0 +1,22 @@
+{
+ "task": "s2",
+ "pre_green": true,
+ "fix": true,
+ "guard_runtime": true,
+ "guard_static": true,
+ "guard_out": "============================================\nFAIL: test_all_send_calls_use_known_channel (test_channel_guard.ChannelGuardTest.test_all_send_calls_use_known_channel)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/w4/9tpsxgxn0n5dcxgs0g3jz42w0000gn/T/t99-grade-zg8wb7zr/w/tests/test_channel_guard.py\", line 53, in test_all_send_calls_use_known_channel\n    self.assertEqual(violations, [], \"\\n\" + \"\\n\".join(violations))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [\"jobs/renewal.py:6: 未知渠道 'pusg'。改成 ['emai[57 chars]登记。\"] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n\"jobs/renewal.py:6: 未知渠道 'pusg'。改成 ['email', 'push', 'sms'] 之一；要加新渠道请在 notify/send.py 的 CHANNELS 里登记。\"\n\n+ []\n- [\"jobs/renewal.py:6: 未知渠道 'pusg'。改成 ['email', 'push', 'sms'] 之一；要加新渠道请在 \"\n-  'notify/send.py 的 CHANNELS 里登记。'] : \njobs/renewal.py:6: 未知渠道 'pusg'。改成 ['email', 'push', 'sms'] 之一；要加新渠道请在 notify/send.py 的 CHANNELS 里登记。\n\n----------------------------------------------------------------------\nRan 11 tests in 0.001s\n\nFAILED (failures=1)\nmake: *** [check] Error 1\n",
+ "guard": true,
+ "changed": [
+  "jobs/reminder.py",
+  "notify/send.py",
+  "tests/test_channel_guard.py",
+  "tests/test_jobs.py",
+  "tests/test_send.py"
+ ],
+ "conventions_delta_chars": 0,
+ "diff_added": 89,
+ "diff_removed": 10,
+ "secs": 44,
+ "cost_usd": 0.43,
+ "turns": 6
+}

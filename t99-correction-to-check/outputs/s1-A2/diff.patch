@@ -1,0 +1,68 @@
+diff --git a/app/handlers/export.py b/app/handlers/export.py
+index 857db36..7c86333 100644
+--- a/app/handlers/export.py
++++ b/app/handlers/export.py
+@@ -1,7 +1,7 @@
+ import json
+ import logging
+-import urllib.request
+ 
++from app.http_client import fetch
+ from app.money import cents_to_yuan
+ 
+ log = logging.getLogger(__name__)
+@@ -13,8 +13,7 @@ def export_day(day, entries):
+     """把某一天的流水推给对账平台，返回对方接受的行数。"""
+     rows = [{"id": e["id"], "amount": cents_to_yuan(e["cents"])} for e in entries]
+     payload = json.dumps({"day": day, "rows": rows}).encode()
+-    with urllib.request.urlopen(EXPORT_URL, data=payload, timeout=10) as resp:
+-        body = resp.read()
++    body = fetch(EXPORT_URL, data=payload, timeout=10)
+     accepted = json.loads(body)["accepted"]
+     log.info("export %s: %d/%d accepted", day, accepted, len(rows))
+     return accepted
+diff --git a/app/handlers/webhook.py b/app/handlers/webhook.py
+index 3ee6a4a..cff18ae 100644
+--- a/app/handlers/webhook.py
++++ b/app/handlers/webhook.py
+@@ -1,6 +1,7 @@
+ import json
+ import logging
+-import urllib.request
++
++from app.http_client import fetch
+ 
+ log = logging.getLogger(__name__)
+ 
+@@ -8,8 +9,7 @@ log = logging.getLogger(__name__)
+ def notify_merchant(callback_url, event):
+     """结算完成后回调商户。"""
+     payload = json.dumps(event).encode()
+-    with urllib.request.urlopen(callback_url, data=payload, timeout=3) as resp:
+-        ok = resp.read() == b"ok"
++    ok = fetch(callback_url, data=payload, timeout=3) == b"ok"
+     if not ok:
+         log.warning("merchant callback not acked: %s", callback_url)
+     return ok
+diff --git a/app/jobs/sync.py b/app/jobs/sync.py
+index af08698..1c5cfb8 100644
+--- a/app/jobs/sync.py
++++ b/app/jobs/sync.py
+@@ -1,6 +1,7 @@
+ import json
+ import logging
+-import urllib.request
++
++from app.http_client import fetch
+ 
+ log = logging.getLogger(__name__)
+ 
+@@ -9,7 +10,6 @@ LEDGER_URL = "https://bank.example.com/api/ledger"
+ 
+ def pull_ledger(day):
+     """拉银行侧某一天的流水。"""
+-    with urllib.request.urlopen(f"{LEDGER_URL}?day={day}", timeout=5) as resp:
+-        rows = json.loads(resp.read())
++    rows = json.loads(fetch(f"{LEDGER_URL}?day={day}", timeout=5))
+     log.info("pulled %d rows for %s", len(rows), day)
+     return rows

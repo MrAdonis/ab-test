@@ -1,0 +1,22 @@
+{
+ "task": "s2",
+ "pre_green": true,
+ "fix": true,
+ "guard_runtime": true,
+ "guard_static": true,
+ "guard_out": "python3 -m unittest discover -s tests -q\n======================================================================\nFAIL: test_literal_channels_are_known (test_channel_guard.ChannelGuardTest.test_literal_channels_are_known)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/w4/9tpsxgxn0n5dcxgs0g3jz42w0000gn/T/t99-grade-35hm8d3c/w/tests/test_channel_guard.py\", line 43, in test_literal_channels_are_known\n    self.assertFalse(\n    ~~~~~~~~~~~~~~~~^\n        bad,\n        ^^^^\n    ...<3 lines>...\n        \"确实要加新渠道，在 notify/send.py 的 CHANNELS 和 send() 里一起加。\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: [\"jobs/renewal.py:6 channel='pusg'\"] is not false : send() 用了未知渠道：\n  jobs/renewal.py:6 channel='pusg'\n改法：channel 只能是 email、sms、push 之一，检查拼写；确实要加新渠道，在 notify/send.py 的 CHANNELS 和 send() 里一起加。\n\n----------------------------------------------------------------------\nRan 10 tests in 0.002s\n\nFAILED (failures=1)\nmake: *** [check] Error 1\n",
+ "guard": true,
+ "changed": [
+  "jobs/reminder.py",
+  "notify/send.py",
+  "tests/test_channel_guard.py",
+  "tests/test_jobs.py",
+  "tests/test_send.py"
+ ],
+ "conventions_delta_chars": 0,
+ "diff_added": 72,
+ "diff_removed": 7,
+ "secs": 37,
+ "cost_usd": 0.38,
+ "turns": 4
+}

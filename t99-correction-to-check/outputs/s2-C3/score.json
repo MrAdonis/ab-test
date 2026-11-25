@@ -1,0 +1,23 @@
+{
+ "task": "s2",
+ "pre_green": false,
+ "fix": false,
+ "guard_runtime": true,
+ "guard_static": null,
+ "guard": true,
+ "changed": [
+  "jobs/alert.py",
+  "jobs/digest.py",
+  "jobs/reminder.py",
+  "notify/send.py",
+  "tests/test_channel_guard.py",
+  "tests/test_jobs.py",
+  "tests/test_send.py"
+ ],
+ "conventions_delta_chars": 0,
+ "diff_added": 85,
+ "diff_removed": 16,
+ "secs": 35,
+ "cost_usd": 0.37,
+ "turns": 4
+}

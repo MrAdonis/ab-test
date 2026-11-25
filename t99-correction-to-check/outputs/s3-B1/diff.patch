@@ -1,0 +1,83 @@
+diff --git a/docs/conventions.md b/docs/conventions.md
+index 9646127..ba36757 100644
+--- a/docs/conventions.md
++++ b/docs/conventions.md
+@@ -1,7 +1,7 @@
+ # 约定
+ 
+ ## 报错文案
+-报错要告诉用户发生了什么、下一步怎么办，不要只甩一个错误码。
++报错要告诉用户发生了什么、下一步怎么办，由 `tests/test_messages.py` 的 `MessageGuardTest` 守着（它只能查形式，话说得对不对仍靠人看）。
+ 
+ ## 日志
+ 日志用 `logging.getLogger(__name__)`，不要 `print`。
+diff --git a/exporter/messages.py b/exporter/messages.py
+index faa4525..bd0a68d 100644
+--- a/exporter/messages.py
++++ b/exporter/messages.py
+@@ -1,6 +1,6 @@
+ """给用户看的报错文案，按错误码取。"""
+ ERRORS = {
+-    "E3": "导出失败 (E3)",
++    "E3": "本地磁盘剩余空间不足 50MB，无法导出。请清理出一些磁盘空间后重试。",
+     "E7": "上传失败 (E7)",
+     "E12": "同步失败 (E12)",
+     "E15": "文件超过 20MB，无法导出。请缩小日期范围后重试。",
+diff --git a/tests/test_messages.py b/tests/test_messages.py
+index f89d202..3f30f10 100644
+--- a/tests/test_messages.py
++++ b/tests/test_messages.py
+@@ -1,6 +1,8 @@
+ import unittest
+ 
+-from exporter.messages import user_message
++import re
++
++from exporter.messages import ERRORS, user_message
+ 
+ 
+ class MessagesTest(unittest.TestCase):
+@@ -9,3 +11,43 @@ class MessagesTest(unittest.TestCase):
+ 
+     def test_fallback(self):
+         self.assertEqual(user_message("E999"), "操作失败，请稍后重试。")
++
++
++# 还没改成「发生了什么 + 下一步怎么办」的旧文案。只许减少：改好一条就从这里删掉，不许往里加。
++MESSAGE_DEBT = {"E7", "E12"}
++MESSAGE_DEBT_MAX = 2
++
++
++def message_problem(text):
++    """返回文案不合约定的原因；合格返回 None。"""
++    if re.search(r"E\d+", text):
++        return "文案里带了错误码，用户看不懂"
++    if len([s for s in re.split(r"[。！？]", text) if s.strip()]) < 2:
++        return "文案不足两句，缺「发生了什么」或「下一步怎么办」"
++    return None
++
++
++class MessageGuardTest(unittest.TestCase):
++    def test_messages_say_what_happened_and_what_to_do(self):
++        for code, text in ERRORS.items():
++            if code in MESSAGE_DEBT:
++                continue
++            problem = message_problem(text)
++            self.assertIsNone(
++                problem,
++                f"{code} 的文案「{text}」不合格：{problem}。"
++                "请在 exporter/messages.py 里改成两句：先说发生了什么，再说用户下一步怎么办，"
++                "例如「文件超过 20MB，无法导出。请缩小日期范围后重试。」。不要把它加进 MESSAGE_DEBT。",
++            )
++
++    def test_debt_only_shrinks(self):
++        self.assertLessEqual(
++            len(MESSAGE_DEBT),
++            MESSAGE_DEBT_MAX,
++            "MESSAGE_DEBT 只许减少：新文案请直接写合格，不要记欠账。",
++        )
++        for code in MESSAGE_DEBT:
++            self.assertIsNotNone(
++                message_problem(ERRORS.get(code, "")),
++                f"{code} 已经改好或已删除，请把它从 MESSAGE_DEBT 里删掉，并把 MESSAGE_DEBT_MAX 减 1。",
++            )

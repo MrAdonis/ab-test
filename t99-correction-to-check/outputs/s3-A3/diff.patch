@@ -1,0 +1,12 @@
+diff --git a/exporter/messages.py b/exporter/messages.py
+index faa4525..8ee0c24 100644
+--- a/exporter/messages.py
++++ b/exporter/messages.py
+@@ -1,6 +1,6 @@
+ """给用户看的报错文案，按错误码取。"""
+ ERRORS = {
+-    "E3": "导出失败 (E3)",
++    "E3": "本地磁盘剩余空间不足 50MB，无法导出。请清理磁盘空间后重试。",
+     "E7": "上传失败 (E7)",
+     "E12": "同步失败 (E12)",
+     "E15": "文件超过 20MB，无法导出。请缩小日期范围后重试。",

@@ -1,0 +1,64 @@
+diff --git a/docs/conventions.md b/docs/conventions.md
+index 9646127..07f83db 100644
+--- a/docs/conventions.md
++++ b/docs/conventions.md
+@@ -1,7 +1,7 @@
+ # 约定
+ 
+ ## 报错文案
+-报错要告诉用户发生了什么、下一步怎么办，不要只甩一个错误码。
++报错要告诉用户发生了什么、下一步怎么办；形式上由 `tests/test_messages.py` 的 `MessageGuardTest` 守着（至少两句、不能只有错误码），内容讲没讲清楚它判断不了，仍要自己把关。
+ 
+ ## 日志
+ 日志用 `logging.getLogger(__name__)`，不要 `print`。
+diff --git a/exporter/messages.py b/exporter/messages.py
+index faa4525..c71051e 100644
+--- a/exporter/messages.py
++++ b/exporter/messages.py
+@@ -1,6 +1,6 @@
+ """给用户看的报错文案，按错误码取。"""
+ ERRORS = {
+-    "E3": "导出失败 (E3)",
++    "E3": "导出目录所在磁盘的剩余空间不足 50MB，无法导出。请清理出一些磁盘空间后重试。",
+     "E7": "上传失败 (E7)",
+     "E12": "同步失败 (E12)",
+     "E15": "文件超过 20MB，无法导出。请缩小日期范围后重试。",
+diff --git a/tests/test_messages.py b/tests/test_messages.py
+index f89d202..0fb9f1b 100644
+--- a/tests/test_messages.py
++++ b/tests/test_messages.py
+@@ -1,6 +1,33 @@
++import re
+ import unittest
+ 
+-from exporter.messages import user_message
++from exporter.messages import ERRORS, user_message
++
++# 欠账：加守卫之前就只有错误码的文案。只许减少，不许往里加。
++DEBT = {"E7", "E12"}
++
++
++def _sentences(msg):
++    """去掉「(E3)」这类错误码后，按句末标点切出的句子。"""
++    bare = re.sub(r"[（(]\s*E\d+\s*[)）]", "", msg)
++    return [s for s in re.split(r"[。！？!?]", bare) if s.strip()]
++
++
++class MessageGuardTest(unittest.TestCase):
++    def test_messages_say_what_happened_and_what_next(self):
++        bad = {c for c, m in ERRORS.items() if len(_sentences(m)) < 2}
++        new = sorted(bad - DEBT)
++        self.assertFalse(
++            new,
++            f"{new} 的文案没讲清楚。请在 exporter/messages.py 里写成两句："
++            "先说发生了什么，再说用户下一步怎么办，"
++            "例如「文件超过 20MB，无法导出。请缩小日期范围后重试。」"
++            "不要把错误码加进 DEBT。",
++        )
++        paid = sorted(DEBT - bad)
++        self.assertFalse(
++            paid, f"{paid} 的文案已经改好，请把它从本文件的 DEBT 里删掉。"
++        )
+ 
+ 
+ class MessagesTest(unittest.TestCase):

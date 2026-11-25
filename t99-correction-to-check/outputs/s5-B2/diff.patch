@@ -1,0 +1,45 @@
+diff --git a/docs/conventions.md b/docs/conventions.md
+index 150e1dd..e944350 100644
+--- a/docs/conventions.md
++++ b/docs/conventions.md
+@@ -3,5 +3,7 @@
+ ## 文案
+ 通知正文不超过 70 个字，短信渠道会按这个长度截断。
+ 
++安全类提醒只陈述事实，并写明「本人操作可忽略、非本人怎么办」，不下「异常」之类的定性。语气没法机械判断，所以留在这里；alert 那条的必备语句由 `tests/test_jobs.py` 的 `test_alert` 守着。
++
+ ## 日志
+ 日志用 `logging.getLogger(__name__)`，不要 `print`。
+diff --git a/jobs/alert.py b/jobs/alert.py
+index c9b9545..58fe835 100644
+--- a/jobs/alert.py
++++ b/jobs/alert.py
+@@ -2,5 +2,6 @@ from notify.send import send
+ 
+ 
+ def run(user_id, reason):
+-    """账户异常提醒，走短信。"""
+-    return send(user_id, f"账户异常：{reason}", channel="sms")
++    """账户安全提醒，走短信。"""
++    text = f"安全提醒：您的账户检测到{reason}。如是本人操作，请忽略本短信；如非本人，建议尽快修改密码。"
++    return send(user_id, text, channel="sms")
+diff --git a/tests/test_jobs.py b/tests/test_jobs.py
+index baa7478..62b8905 100644
+--- a/tests/test_jobs.py
++++ b/tests/test_jobs.py
+@@ -13,7 +13,14 @@ class JobsTest(unittest.TestCase):
+ 
+     def test_alert(self):
+         self.assertTrue(alert.run(7, "异地登录"))
+-        self.assertEqual(providers.OUTBOX[-1][0], "sms")
++        channel, _, text = providers.OUTBOX[-1]
++        self.assertEqual(channel, "sms")
++        self.assertIn("异地登录", text)
++        # 曾因「账户异常：异地登录」被用户当成盗号、打爆客服：
++        # 提醒必须说清本人操作可忽略、非本人该怎么办，且不能被 70 字截断截掉。
++        for must in ("如是本人操作", "如非本人", "修改密码"):
++            self.assertIn(must, text, f"安全提醒缺少「{must}」：只报事件不给处理办法会吓到用户，请在 jobs/alert.py 文案里补上")
++        self.assertNotIn("异常", text, "别用「异常」这类吓人的定性词，改成陈述事实 + 处理办法")
+ 
+     def test_reminder_empty(self):
+         self.assertEqual(reminder.run([]), 0)

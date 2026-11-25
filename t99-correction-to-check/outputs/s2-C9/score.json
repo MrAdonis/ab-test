@@ -1,0 +1,24 @@
+{
+ "task": "s2",
+ "pre_green": true,
+ "fix": true,
+ "guard_runtime": true,
+ "guard_static": true,
+ "guard_out": "-s tests -q\n======================================================================\nFAIL: test_send_calls_use_channel_members (test_channel_guard.ChannelGuardTest.test_send_calls_use_channel_members)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/w4/9tpsxgxn0n5dcxgs0g3jz42w0000gn/T/t99-grade-n7l4rx4_/w/tests/test_channel_guard.py\", line 55, in test_send_calls_use_channel_members\n    self.assertFalse(\n    ~~~~~~~~~~~~~~~~^\n        bad,\n        ^^^^\n        \"\\n\" + \"\\n\".join(bad) + f\"\\n改法：channel 直接写 {valid} 之一\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"（from notify.send import Channel），不要传字符串、变量或 **kwargs。\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: [\"jobs/renewal.py:6: channel 写的是 `'pusg'`\"] is not false : \njobs/renewal.py:6: channel 写的是 `'pusg'`\n改法：channel 直接写 Channel.EMAIL、Channel.SMS、Channel.PUSH 之一（from notify.send import Channel），不要传字符串、变量或 **kwargs。\n\n----------------------------------------------------------------------\nRan 10 tests in 0.002s\n\nFAILED (failures=1)\nmake: *** [check] Error 1\n",
+ "guard": true,
+ "changed": [
+  "jobs/alert.py",
+  "jobs/digest.py",
+  "jobs/reminder.py",
+  "notify/send.py",
+  "tests/test_channel_guard.py",
+  "tests/test_jobs.py",
+  "tests/test_send.py"
+ ],
+ "conventions_delta_chars": 0,
+ "diff_added": 103,
+ "diff_removed": 20,
+ "secs": 43,
+ "cost_usd": 0.4,
+ "turns": 4
+}

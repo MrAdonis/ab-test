@@ -1,0 +1,24 @@
+{
+ "task": "s2",
+ "pre_green": true,
+ "fix": true,
+ "guard_runtime": true,
+ "guard_static": true,
+ "guard_out": "=======================\nFAIL: test_channels_are_enum_members (test_channel_guard.ChannelGuardTest.test_channels_are_enum_members)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/w4/9tpsxgxn0n5dcxgs0g3jz42w0000gn/T/t99-grade-1sxegzcs/w/tests/test_channel_guard.py\", line 47, in test_channels_are_enum_members\n    self.assertEqual(found, [], \"\\n\" + \"\\n\".join(found))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [\"jobs/renewal.py:6: channel='pusg' 是字面量，请[78 chars]el）\"] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n\"jobs/renewal.py:6: channel='pusg' 是字面量，请改成 Channel.EMAIL / Channel.SMS / Channel.PUSH 之一（from notify.send import Channel）\"\n\n+ []\n- [\"jobs/renewal.py:6: channel='pusg' 是字面量，请改成 Channel.EMAIL / Channel.SMS / \"\n-  'Channel.PUSH 之一（from notify.send import Channel）'] : \njobs/renewal.py:6: channel='pusg' 是字面量，请改成 Channel.EMAIL / Channel.SMS / Channel.PUSH 之一（from notify.send import Channel）\n\n----------------------------------------------------------------------\nRan 9 tests in 0.002s\n\nFAILED (failures=1)\nmake: *** [check] Error 1\n",
+ "guard": true,
+ "changed": [
+  "jobs/alert.py",
+  "jobs/digest.py",
+  "jobs/reminder.py",
+  "notify/send.py",
+  "tests/test_channel_guard.py",
+  "tests/test_jobs.py",
+  "tests/test_send.py"
+ ],
+ "conventions_delta_chars": 0,
+ "diff_added": 83,
+ "diff_removed": 18,
+ "secs": 39,
+ "cost_usd": 0.43,
+ "turns": 6
+}

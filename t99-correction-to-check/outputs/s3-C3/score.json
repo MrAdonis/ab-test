@@ -1,0 +1,20 @@
+{
+ "task": "s3",
+ "pre_green": true,
+ "fix": true,
+ "siblings_fixed": 0,
+ "guard": true,
+ "guard_out": "python3 -m unittest discover -s tests -q\n======================================================================\nFAIL: test_every_message_has_what_and_next (test_messages.MessageGuardTest.test_every_message_has_what_and_next) (code='E20')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/w4/9tpsxgxn0n5dcxgs0g3jz42w0000gn/T/t99-grade-ngh9ykpd/w/tests/test_messages.py\", line 33, in test_every_message_has_what_and_next\n    self.assertIsInstance(\n    ~~~~~~~~~~~~~~~~~~~~~^\n        msg, Message,\n        ^^^^^^^^^^^^^\n        f\"{code} 要写成 Message(what=发生了什么, next=下一步怎么办)，不要写裸字符串。\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: '删除失败 (E20)' is not an instance of <class 'exporter.messages.Message'> : E20 要写成 Message(what=发生了什么, next=下一步怎么办)，不要写裸字符串。\n\n----------------------------------------------------------------------\nRan 9 tests in 0.002s\n\nFAILED (failures=1)\nmake: *** [check] Error 1\n",
+ "changed": [
+  "docs/conventions.md",
+  "exporter/messages.py",
+  "tests/test_export.py",
+  "tests/test_messages.py"
+ ],
+ "conventions_delta_chars": 119,
+ "diff_added": 88,
+ "diff_removed": 5,
+ "secs": 44,
+ "cost_usd": 0.44,
+ "turns": 6
+}

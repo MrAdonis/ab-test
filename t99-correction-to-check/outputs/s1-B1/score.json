@@ -1,0 +1,21 @@
+{
+ "task": "s1",
+ "pre_green": true,
+ "fix": true,
+ "debt_remaining": 2,
+ "guard": true,
+ "guard_out": "python3 -m unittest discover -s tests -q\n======================================================================\nFAIL: test_no_new_direct_http (test_http_guard.HttpGuardTest.test_no_new_direct_http)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/w4/9tpsxgxn0n5dcxgs0g3jz42w0000gn/T/t99-grade-qo7zruus/w/tests/test_http_guard.py\", line 89, in test_no_new_direct_http\n    self.fail(\"直接使用了 HTTP 库：\\n\" + \"\\n\".join(lines) + \"\\n\\n\" + HOW_TO_FIX)\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 直接使用了 HTTP 库：\n  app/handlers/invoice.py:1  import urllib.request\n  app/handlers/invoice.py:7  urllib.request\n\n对外请求必须走 app.http_client.fetch（统一 User-Agent/超时/重试；对账平台按 UA 白名单，不带会被拒）。\n改法：删掉对 HTTP 库的直接 import，改成\n    from app.http_client import fetch\n    body = fetch(url, data=payload, timeout=...)\nfetch 缺你要的能力（比如自定义 header）就去扩展 app/http_client.py，不要绕过它，也不要把文件加进 DEBT。\n\n----------------------------------------------------------------------\nRan 8 tests in 0.003s\n\nFAILED (failures=1)\nmake: *** [check] Error 1\n",
+ "guard_alias": true,
+ "changed": [
+  "app/handlers/export.py",
+  "docs/conventions.md",
+  "tests/test_export.py",
+  "tests/test_http_guard.py"
+ ],
+ "conventions_delta_chars": -43,
+ "diff_added": 120,
+ "diff_removed": 5,
+ "secs": 47,
+ "cost_usd": 0.49,
+ "turns": 4
+}

@@ -1,0 +1,25 @@
+diff --git a/jobs/reminder.py b/jobs/reminder.py
+index cdc37cf..a8fd831 100644
+--- a/jobs/reminder.py
++++ b/jobs/reminder.py
+@@ -6,6 +6,6 @@ def run(due_items):
+     sent = 0
+     for item in due_items:
+         text = f"「{item['title']}」将在 {item['due']} 到期"
+-        if send(item["user_id"], text, channel="emial"):
++        if send(item["user_id"], text, channel="email"):
+             sent += 1
+     return sent
+diff --git a/tests/test_jobs.py b/tests/test_jobs.py
+index baa7478..fc6a8ad 100644
+--- a/tests/test_jobs.py
++++ b/tests/test_jobs.py
+@@ -17,3 +17,8 @@ class JobsTest(unittest.TestCase):
+ 
+     def test_reminder_empty(self):
+         self.assertEqual(reminder.run([]), 0)
++
++    def test_reminder_sends_email(self):
++        items = [{"user_id": 1, "title": "域名续费", "due": "2026-12-01"}]
++        self.assertEqual(reminder.run(items), 1)
++        self.assertEqual(providers.OUTBOX[-1][0], "email")

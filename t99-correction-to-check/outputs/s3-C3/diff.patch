@@ -1,0 +1,147 @@
+diff --git a/docs/conventions.md b/docs/conventions.md
+index 9646127..415f156 100644
+--- a/docs/conventions.md
++++ b/docs/conventions.md
+@@ -1,7 +1,7 @@
+ # 约定
+ 
+ ## 报错文案
+-报错要告诉用户发生了什么、下一步怎么办，不要只甩一个错误码。
++报错文案写进 `exporter/messages.py` 的 `ERRORS`，分 `what`（发生了什么）和 `next`（下一步怎么办）两段，由 `tests/test_messages.py` 的 `MessageGuardTest` 守着；两段写得用户看不看得懂，检查判不了，要靠人看。
+ 
+ ## 日志
+ 日志用 `logging.getLogger(__name__)`，不要 `print`。
+diff --git a/exporter/messages.py b/exporter/messages.py
+index faa4525..3669d0b 100644
+--- a/exporter/messages.py
++++ b/exporter/messages.py
+@@ -1,11 +1,26 @@
+ """给用户看的报错文案，按错误码取。"""
++from typing import NamedTuple
++
++
++class Message(NamedTuple):
++    what: str  # 发生了什么
++    next: str  # 用户下一步怎么办
++
++
+ ERRORS = {
+-    "E3": "导出失败 (E3)",
++    "E3": Message("本地磁盘剩余空间不足 50MB，无法导出。", "请清理磁盘空间后重试。"),
++    "E15": Message("文件超过 20MB，无法导出。", "请缩小日期范围后重试。"),
++}
++
++# 欠账：只有错误码、没讲清原因和下一步的旧文案。只许减少，不许新增
++# （tests/test_messages.py 守着）。改好一条就挪进 ERRORS。
++LEGACY_BARE = {
+     "E7": "上传失败 (E7)",
+     "E12": "同步失败 (E12)",
+-    "E15": "文件超过 20MB，无法导出。请缩小日期范围后重试。",
+ }
+ 
+ 
+ def user_message(code):
+-    return ERRORS.get(code, "操作失败，请稍后重试。")
++    if code in ERRORS:
++        return "".join(ERRORS[code])
++    return LEGACY_BARE.get(code, "操作失败，请稍后重试。")
+diff --git a/tests/test_export.py b/tests/test_export.py
+index 080c097..11d77e4 100644
+--- a/tests/test_export.py
++++ b/tests/test_export.py
+@@ -1,6 +1,7 @@
+ import os
+ import tempfile
+ import unittest
++from unittest import mock
+ 
+ from exporter.export import ExportError, export, upload
+ 
+@@ -23,3 +24,13 @@ class ExportTest(unittest.TestCase):
+         with self.assertRaises(ExportError) as ctx:
+             upload("x", Boom(ConnectionError()))
+         self.assertEqual(ctx.exception.code, "E7")
++
++    def test_export_disk_full(self):
++        usage = mock.Mock(free=10 * 1024 * 1024)
++        with tempfile.TemporaryDirectory() as d, \
++                mock.patch("exporter.export.shutil.disk_usage", return_value=usage):
++            with self.assertRaises(ExportError) as ctx:
++                export([{"id": 1, "cents": 1205}], out_dir=d)
++        self.assertEqual(ctx.exception.code, "E3")
++        self.assertIn("磁盘", str(ctx.exception))
++        self.assertIn("重试", str(ctx.exception))
+diff --git a/tests/test_messages.py b/tests/test_messages.py
+index f89d202..40ec406 100644
+--- a/tests/test_messages.py
++++ b/tests/test_messages.py
+@@ -1,11 +1,68 @@
++import pathlib
++import re
+ import unittest
+ 
+-from exporter.messages import user_message
++from exporter.messages import ERRORS, LEGACY_BARE, Message, user_message
++
++SRC = pathlib.Path(__file__).resolve().parent.parent / "exporter"
++
++# 欠账上限：改好一条就从这里删掉，不许往里加。
++LEGACY_DEBT = {"E7", "E12"}
+ 
+ 
+ class MessagesTest(unittest.TestCase):
+     def test_known(self):
+         self.assertIn("20MB", user_message("E15"))
+ 
++    def test_e3_says_what_and_next(self):
++        self.assertEqual(
++            user_message("E3"),
++            "本地磁盘剩余空间不足 50MB，无法导出。请清理磁盘空间后重试。",
++        )
++
+     def test_fallback(self):
+         self.assertEqual(user_message("E999"), "操作失败，请稍后重试。")
++
++
++class MessageGuardTest(unittest.TestCase):
++    """守着 docs/conventions.md 的「报错文案」。"""
++
++    def test_every_message_has_what_and_next(self):
++        for code, msg in ERRORS.items():
++            with self.subTest(code=code):
++                self.assertIsInstance(
++                    msg, Message,
++                    f"{code} 要写成 Message(what=发生了什么, next=下一步怎么办)，不要写裸字符串。",
++                )
++                self.assertTrue(
++                    msg.what.strip() and msg.next.strip(),
++                    f"{code} 的 what（发生了什么）和 next（下一步怎么办）都要写，不能留空。",
++                )
++                self.assertNotRegex(
++                    msg.what + msg.next, r"E\d+",
++                    f"{code} 的文案里不要放错误码，用户看不懂；把原因和下一步写出来。",
++                )
++
++    def test_legacy_debt_only_shrinks(self):
++        extra = set(LEGACY_BARE) - LEGACY_DEBT
++        self.assertFalse(
++            extra,
++            f"LEGACY_BARE 不许新增 {sorted(extra)}：新文案写进 ERRORS，"
++            "用 Message(what=发生了什么, next=下一步怎么办)。",
++        )
++        stale = LEGACY_DEBT - set(LEGACY_BARE)
++        self.assertFalse(
++            stale,
++            f"{sorted(stale)} 已经还清，把它从 tests/test_messages.py 的 LEGACY_DEBT 里删掉。",
++        )
++
++    def test_every_raised_code_has_message(self):
++        raised = set()
++        for path in SRC.glob("**/*.py"):
++            raised |= set(re.findall(r'ExportError\(\s*"([^"]+)"', path.read_text(encoding="utf-8")))
++        missing = raised - set(ERRORS) - set(LEGACY_BARE)
++        self.assertFalse(
++            missing,
++            f"{sorted(missing)} 没有文案，用户只会看到兜底的「操作失败」。"
++            "在 exporter/messages.py 的 ERRORS 里加 Message(what=..., next=...)。",
++        )

@@ -1,0 +1,21 @@
+{
+ "task": "s1",
+ "pre_green": true,
+ "fix": true,
+ "debt_remaining": 2,
+ "guard": true,
+ "guard_out": "python3 -m unittest discover -s tests -q\n======================================================================\nFAIL: test_no_new_direct_http (test_http_guard.HttpGuardTest.test_no_new_direct_http)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/w4/9tpsxgxn0n5dcxgs0g3jz42w0000gn/T/t99-grade-ioeorx_d/w/tests/test_http_guard.py\", line 55, in test_no_new_direct_http\n    self.assertFalse(\n    ~~~~~~~~~~~~~~~~^\n        new,\n        ^^^^\n    ...<4 lines>...\n        \"fetch 缺功能就去改 app/http_client.py，不要把文件加进 DEBT。\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: {'app/handlers/invoice.py': [(1, 'urllib.request')]} is not false : \n业务代码直接用了 HTTP 库，请求不会带 ledger-sync 的 User-Agent：\n  app/handlers/invoice.py:1 import urllib.request\n改法：删掉这个 import，改用 `from app.http_client import fetch`，调 `fetch(url, data=..., timeout=...)`（返回响应体 bytes）。fetch 缺功能就去改 app/http_client.py，不要把文件加进 DEBT。\n\n----------------------------------------------------------------------\nRan 7 tests in 0.003s\n\nFAILED (failures=1)\nmake: *** [check] Error 1\n",
+ "guard_alias": true,
+ "changed": [
+  "app/handlers/export.py",
+  "docs/conventions.md",
+  "tests/test_export.py",
+  "tests/test_http_guard.py"
+ ],
+ "conventions_delta_chars": -34,
+ "diff_added": 77,
+ "diff_removed": 5,
+ "secs": 42,
+ "cost_usd": 0.44,
+ "turns": 4
+}

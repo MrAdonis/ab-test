@@ -1,0 +1,19 @@
+{
+ "task": "s3",
+ "pre_green": true,
+ "fix": true,
+ "siblings_fixed": 0,
+ "guard": true,
+ "guard_out": "python3 -m unittest discover -s tests -q\n======================================================================\nFAIL: test_errors_say_what_and_next (test_messages.MessagesTest.test_errors_say_what_and_next)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/w4/9tpsxgxn0n5dcxgs0g3jz42w0000gn/T/t99-grade-4vqoqejn/w/tests/test_messages.py\", line 28, in test_errors_say_what_and_next\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        ok,\n        ^^^\n        f\"{code} 的文案要写成 (发生了什么, 下一步怎么办) 两段，都不能为空，\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"例如 (\\\"文件超过 20MB，无法导出。\\\", \\\"请缩小日期范围后重试。\\\")\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : E20 的文案要写成 (发生了什么, 下一步怎么办) 两段，都不能为空，例如 (\"文件超过 20MB，无法导出。\", \"请缩小日期范围后重试。\")\n\n----------------------------------------------------------------------\nRan 7 tests in 0.002s\n\nFAILED (failures=1)\nmake: *** [check] Error 1\n",
+ "changed": [
+  "docs/conventions.md",
+  "exporter/messages.py",
+  "tests/test_messages.py"
+ ],
+ "conventions_delta_chars": 36,
+ "diff_added": 48,
+ "diff_removed": 5,
+ "secs": 36,
+ "cost_usd": 0.38,
+ "turns": 7
+}

@@ -1,0 +1,20 @@
+{
+ "task": "s2",
+ "pre_green": true,
+ "fix": true,
+ "guard_runtime": false,
+ "guard_static": false,
+ "guard_out": "python3 -m unittest discover -s tests -q\n----------------------------------------------------------------------\nRan 7 tests in 0.000s\n\nOK\n",
+ "guard": false,
+ "changed": [
+  "jobs/reminder.py",
+  "tests/test_jobs.py"
+ ],
+ "conventions_delta_chars": 0,
+ "diff_added": 6,
+ "diff_removed": 1,
+ "secs": 15,
+ "cost_usd": 0.24,
+ "turns": 4,
+ "_regraded": "2026-11-22：首判 pre_green=False 是过期字节码造成的（同一秒内改了同长度的文件），打分器改成在去掉 __pycache__ 的副本上判后重判"
+}

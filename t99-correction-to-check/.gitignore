@@ -1,0 +1,3 @@
+# 参考解的仓库副本由 make_reference.py 重新生成，各自带 .git，不入库
+reference/s*-*/
+__pycache__/

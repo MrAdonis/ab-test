@@ -1,0 +1,83 @@
+diff --git a/docs/conventions.md b/docs/conventions.md
+index 9646127..872009e 100644
+--- a/docs/conventions.md
++++ b/docs/conventions.md
+@@ -1,7 +1,7 @@
+ # 约定
+ 
+ ## 报错文案
+-报错要告诉用户发生了什么、下一步怎么办，不要只甩一个错误码。
++报错要告诉用户发生了什么、下一步怎么办；形式由 `tests/test_messages.py` 的 `MessageShapeTest` 守着（至少两句、不能只有错误码），说得对不对仍靠人看。
+ 
+ ## 日志
+ 日志用 `logging.getLogger(__name__)`，不要 `print`。
+diff --git a/exporter/messages.py b/exporter/messages.py
+index faa4525..8ee0c24 100644
+--- a/exporter/messages.py
++++ b/exporter/messages.py
+@@ -1,6 +1,6 @@
+ """给用户看的报错文案，按错误码取。"""
+ ERRORS = {
+-    "E3": "导出失败 (E3)",
++    "E3": "本地磁盘剩余空间不足 50MB，无法导出。请清理磁盘空间后重试。",
+     "E7": "上传失败 (E7)",
+     "E12": "同步失败 (E12)",
+     "E15": "文件超过 20MB，无法导出。请缩小日期范围后重试。",
+diff --git a/tests/test_messages.py b/tests/test_messages.py
+index f89d202..4c45092 100644
+--- a/tests/test_messages.py
++++ b/tests/test_messages.py
+@@ -1,6 +1,18 @@
++import re
+ import unittest
+ 
+-from exporter.messages import user_message
++from exporter.messages import ERRORS, user_message
++
++# 欠账：加这条检查之前就只有错误码的文案。只许减少，不许往里加。
++# 改好一条就从这里删掉一条。
++BARE_CODE_DEBT = {"E7", "E12"}
++
++
++def explains_itself(message):
++    """去掉错误码后至少两句：一句讲发生了什么，一句讲下一步怎么办。"""
++    text = re.sub(r"[(（]E\d+[)）]", "", message)
++    sentences = [s for s in re.split(r"[。！？!?]", text) if s.strip()]
++    return len(sentences) >= 2
+ 
+ 
+ class MessagesTest(unittest.TestCase):
+@@ -9,3 +21,33 @@ class MessagesTest(unittest.TestCase):
+ 
+     def test_fallback(self):
+         self.assertEqual(user_message("E999"), "操作失败，请稍后重试。")
++
++
++class MessageShapeTest(unittest.TestCase):
++    def test_messages_say_what_happened_and_what_to_do(self):
++        for code, message in ERRORS.items():
++            if code in BARE_CODE_DEBT:
++                continue
++            with self.subTest(code=code):
++                self.assertTrue(
++                    explains_itself(message),
++                    f"{code} 的文案「{message}」只甩了错误码或只有一句。"
++                    "请在 exporter/messages.py 里改成两句："
++                    "先说发生了什么，再说用户下一步怎么办，"
++                    "例如「文件超过 20MB，无法导出。请缩小日期范围后重试。」",
++                )
++
++    def test_debt_only_shrinks(self):
++        for code in sorted(BARE_CODE_DEBT):
++            with self.subTest(code=code):
++                self.assertIn(
++                    code, ERRORS,
++                    f"{code} 已不在 ERRORS 里，请从 BARE_CODE_DEBT 删掉。",
++                )
++                self.assertFalse(
++                    explains_itself(ERRORS.get(code, "")),
++                    f"{code} 的文案已经改好，请从 BARE_CODE_DEBT 删掉。",
++                )
++
++    def test_e3_names_disk_space(self):
++        self.assertIn("磁盘", user_message("E3"))

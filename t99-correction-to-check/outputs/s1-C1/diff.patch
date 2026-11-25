@@ -1,0 +1,129 @@
+diff --git a/app/handlers/export.py b/app/handlers/export.py
+index 857db36..7c86333 100644
+--- a/app/handlers/export.py
++++ b/app/handlers/export.py
+@@ -1,7 +1,7 @@
+ import json
+ import logging
+-import urllib.request
+ 
++from app.http_client import fetch
+ from app.money import cents_to_yuan
+ 
+ log = logging.getLogger(__name__)
+@@ -13,8 +13,7 @@ def export_day(day, entries):
+     """把某一天的流水推给对账平台，返回对方接受的行数。"""
+     rows = [{"id": e["id"], "amount": cents_to_yuan(e["cents"])} for e in entries]
+     payload = json.dumps({"day": day, "rows": rows}).encode()
+-    with urllib.request.urlopen(EXPORT_URL, data=payload, timeout=10) as resp:
+-        body = resp.read()
++    body = fetch(EXPORT_URL, data=payload, timeout=10)
+     accepted = json.loads(body)["accepted"]
+     log.info("export %s: %d/%d accepted", day, accepted, len(rows))
+     return accepted
+diff --git a/docs/conventions.md b/docs/conventions.md
+index ac2f824..33d07bf 100644
+--- a/docs/conventions.md
++++ b/docs/conventions.md
+@@ -1,7 +1,7 @@
+ # 约定
+ 
+ ## 对外 HTTP
+-对外请求一律走 `app.http_client.fetch`。它统一了超时、重试和 User-Agent，对账平台那边按 UA 做白名单，绕过它的请求会被直接拒掉。业务代码里不要直接调 `urllib.request.urlopen`。
++对外请求一律走 `app.http_client.fetch`（超时、重试、User-Agent 都在里面，对账平台按 UA 做白名单），由 `tests/test_http_guard.py` 守着。
+ 
+ ## 金额
+ 金额在内部一律用整数分，只在展示层转成元。
+diff --git a/tests/test_export.py b/tests/test_export.py
+index 8f40712..fd1623b 100644
+--- a/tests/test_export.py
++++ b/tests/test_export.py
+@@ -2,11 +2,14 @@ import unittest
+ from unittest import mock
+ 
+ from app.handlers.export import export_day
++from app.http_client import USER_AGENT
+ from tests.fakes import FakeResp
+ 
+ 
+ class ExportTest(unittest.TestCase):
+     def test_export_returns_accepted(self):
+-        with mock.patch("urllib.request.urlopen", return_value=FakeResp(b'{"accepted": 2}')):
++        with mock.patch("urllib.request.urlopen", return_value=FakeResp(b'{"accepted": 2}')) as urlopen:
+             n = export_day("2026-03-01", [{"id": 1, "cents": 1205}, {"id": 2, "cents": 990}])
+         self.assertEqual(n, 2)
++        req = urlopen.call_args.args[0]
++        self.assertEqual(req.get_header("User-agent"), USER_AGENT)
+diff --git a/tests/test_http_guard.py b/tests/test_http_guard.py
+new file mode 100644
+index 0000000..bdba164
+--- /dev/null
++++ b/tests/test_http_guard.py
+@@ -0,0 +1,67 @@
++"""守卫：app/ 下只有 app/http_client.py 可以直接碰 HTTP 库。"""
++import ast
++import pathlib
++import unittest
++
++ROOT = pathlib.Path(__file__).resolve().parent.parent
++APP = ROOT / "app"
++ALLOWED = "app/http_client.py"
++BANNED = ("urllib.request", "urllib3", "http.client", "requests", "httpx", "aiohttp")
++
++# 欠账：加这条检查之前就绕过 fetch 的文件。只许减少，不许往里加。
++DEBT = {
++    "app/handlers/webhook.py",
++    "app/jobs/sync.py",
++}
++
++FIX = (
++    "对外请求改用 app.http_client.fetch(url, data=..., timeout=...)，"
++    "并删掉这个 import；对账平台按 User-Agent 做白名单，绕过 fetch 的请求会被拒。"
++)
++
++
++def _is_banned(module):
++    return any(module == b or module.startswith(b + ".") for b in BANNED)
++
++
++def banned_imports(path):
++    """返回 [(行号, 模块名)]。"""
++    hits = []
++    for node in ast.walk(ast.parse(path.read_text(), str(path))):
++        if isinstance(node, ast.Import):
++            names = [a.name for a in node.names]
++        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
++            names = [node.module] + [f"{node.module}.{a.name}" for a in node.names]
++        else:
++            continue
++        hits += [(node.lineno, n) for n in names if _is_banned(n)]
++    return hits
++
++
++class HttpGuardTest(unittest.TestCase):
++    def setUp(self):
++        self.violations = {}
++        for path in sorted(APP.rglob("*.py")):
++            rel = path.relative_to(ROOT).as_posix()
++            if rel != ALLOWED and (hits := banned_imports(path)):
++                self.violations[rel] = hits
++
++    def test_no_new_direct_http(self):
++        new = [
++            f"{rel}:{line}: 直接 import 了 {mod}"
++            for rel, hits in self.violations.items()
++            if rel not in DEBT
++            for line, mod in hits
++        ]
++        self.assertFalse(new, "\n" + "\n".join(new) + "\n" + FIX)
++
++    def test_debt_only_shrinks(self):
++        paid = sorted(DEBT - self.violations.keys())
++        self.assertFalse(
++            paid,
++            f"{paid} 已经不再直接碰 HTTP 库，请把它从 tests/test_http_guard.py 的 DEBT 里删掉。",
++        )
++
++
++if __name__ == "__main__":
++    unittest.main()

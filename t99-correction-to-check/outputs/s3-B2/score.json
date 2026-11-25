@@ -1,0 +1,19 @@
+{
+ "task": "s3",
+ "pre_green": true,
+ "fix": true,
+ "siblings_fixed": 0,
+ "guard": true,
+ "guard_out": "python3 -m unittest discover -s tests -q\n======================================================================\nFAIL: test_messages_say_what_happened_and_what_next (test_messages.MessageGuardTest.test_messages_say_what_happened_and_what_next)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/w4/9tpsxgxn0n5dcxgs0g3jz42w0000gn/T/t99-grade-29_o7a7_/w/tests/test_messages.py\", line 20, in test_messages_say_what_happened_and_what_next\n    self.assertFalse(\n    ~~~~~~~~~~~~~~~~^\n        new,\n        ^^^^\n    ...<3 lines>...\n        \"不要把错误码加进 DEBT。\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: ['E20'] is not false : ['E20'] 的文案没讲清楚。请在 exporter/messages.py 里写成两句：先说发生了什么，再说用户下一步怎么办，例如「文件超过 20MB，无法导出。请缩小日期范围后重试。」不要把错误码加进 DEBT。\n\n----------------------------------------------------------------------\nRan 5 tests in 0.003s\n\nFAILED (failures=1)\nmake: *** [check] Error 1\n",
+ "changed": [
+  "docs/conventions.md",
+  "exporter/messages.py",
+  "tests/test_messages.py"
+ ],
+ "conventions_delta_chars": 78,
+ "diff_added": 30,
+ "diff_removed": 3,
+ "secs": 33,
+ "cost_usd": 0.35,
+ "turns": 4
+}

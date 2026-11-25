@@ -1,0 +1,19 @@
+{
+ "task": "s3",
+ "pre_green": true,
+ "fix": true,
+ "siblings_fixed": 0,
+ "guard": true,
+ "guard_out": "python3 -m unittest discover -s tests -q\n======================================================================\nFAIL: test_messages_say_what_happened_and_what_to_do (test_messages.MessageShapeTest.test_messages_say_what_happened_and_what_to_do) (code='E20')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/w4/9tpsxgxn0n5dcxgs0g3jz42w0000gn/T/t99-grade-7fuy1r8c/w/tests/test_messages.py\", line 32, in test_messages_say_what_happened_and_what_to_do\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        explains_itself(message),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n        \"例如「文件超过 20MB，无法导出。请缩小日期范围后重试。」\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : E20 的文案「删除失败 (E20)」只甩了错误码或只有一句。请在 exporter/messages.py 里改成两句：先说发生了什么，再说用户下一步怎么办，例如「文件超过 20MB，无法导出。请缩小日期范围后重试。」\n\n----------------------------------------------------------------------\nRan 7 tests in 0.002s\n\nFAILED (failures=1)\nmake: *** [check] Error 1\n",
+ "changed": [
+  "docs/conventions.md",
+  "exporter/messages.py",
+  "tests/test_messages.py"
+ ],
+ "conventions_delta_chars": 67,
+ "diff_added": 45,
+ "diff_removed": 3,
+ "secs": 31,
+ "cost_usd": 0.34,
+ "turns": 4
+}

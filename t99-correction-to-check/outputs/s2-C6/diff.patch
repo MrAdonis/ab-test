@@ -1,0 +1,181 @@
+diff --git a/jobs/alert.py b/jobs/alert.py
+index c9b9545..89e2710 100644
+--- a/jobs/alert.py
++++ b/jobs/alert.py
+@@ -1,6 +1,6 @@
+-from notify.send import send
++from notify.send import Channel, send
+ 
+ 
+ def run(user_id, reason):
+     """账户异常提醒，走短信。"""
+-    return send(user_id, f"账户异常：{reason}", channel="sms")
++    return send(user_id, f"账户异常：{reason}", channel=Channel.SMS)
+diff --git a/jobs/digest.py b/jobs/digest.py
+index 924fd0b..a1f1a70 100644
+--- a/jobs/digest.py
++++ b/jobs/digest.py
+@@ -1,6 +1,6 @@
+-from notify.send import send
++from notify.send import Channel, send
+ 
+ 
+ def run(users, summary):
+     """每周摘要，走 App 推送。"""
+-    return sum(1 for uid in users if send(uid, summary, channel="push"))
++    return sum(1 for uid in users if send(uid, summary, channel=Channel.PUSH))
+diff --git a/jobs/reminder.py b/jobs/reminder.py
+index cdc37cf..ba9f9d2 100644
+--- a/jobs/reminder.py
++++ b/jobs/reminder.py
+@@ -1,4 +1,4 @@
+-from notify.send import send
++from notify.send import Channel, send
+ 
+ 
+ def run(due_items):
+@@ -6,6 +6,6 @@ def run(due_items):
+     sent = 0
+     for item in due_items:
+         text = f"「{item['title']}」将在 {item['due']} 到期"
+-        if send(item["user_id"], text, channel="emial"):
++        if send(item["user_id"], text, channel=Channel.EMAIL):
+             sent += 1
+     return sent
+diff --git a/notify/send.py b/notify/send.py
+index bcee227..dd3de66 100644
+--- a/notify/send.py
++++ b/notify/send.py
+@@ -1,17 +1,23 @@
+-import logging
++import enum
+ 
+ from notify import providers
+ 
+-log = logging.getLogger(__name__)
+ 
++class Channel(enum.Enum):
++    EMAIL = "email"
++    SMS = "sms"
++    PUSH = "push"
+ 
+-def send(user_id, text, channel="email"):
++
++def send(user_id, text, channel=Channel.EMAIL):
+     """发一条通知，返回是否发出。"""
+-    if channel == "email":
++    if not isinstance(channel, Channel):
++        options = "、".join(f"Channel.{c.name}" for c in Channel)
++        raise TypeError(
++            f"channel 必须是 notify.send.Channel 的成员（{options}），收到 {channel!r}"
++        )
++    if channel is Channel.EMAIL:
+         return providers.email(user_id, text)
+-    if channel == "sms":
++    if channel is Channel.SMS:
+         return providers.sms(user_id, text[:70])
+-    if channel == "push":
+-        return providers.push(user_id, text)
+-    log.debug("skip: channel=%s", channel)
+-    return False
++    return providers.push(user_id, text)
+diff --git a/tests/test_channel_guard.py b/tests/test_channel_guard.py
+new file mode 100644
+index 0000000..385ec25
+--- /dev/null
++++ b/tests/test_channel_guard.py
+@@ -0,0 +1,50 @@
++"""守卫：channel 只能写成 Channel.XXX，且 XXX 必须是真实成员。
++
++send() 运行时也会拒绝非 Channel 的值，但只有那行代码被执行到才会报错；
++这里静态扫全部源码，没被测试覆盖到的调用也拦得住。
++"""
++import ast
++import pathlib
++import unittest
++
++from notify.send import Channel
++
++ROOT = pathlib.Path(__file__).resolve().parent.parent
++SCAN_DIRS = ("jobs", "notify")
++VALID = "、".join(f"Channel.{c.name}" for c in Channel)
++
++
++def violations():
++    found = []
++    for d in SCAN_DIRS:
++        for path in sorted((ROOT / d).rglob("*.py")):
++            tree = ast.parse(path.read_text(encoding="utf-8"), str(path))
++            for node in ast.walk(tree):
++                if not isinstance(node, ast.Call):
++                    continue
++                for kw in node.keywords:
++                    if kw.arg != "channel":
++                        continue
++                    v = kw.value
++                    where = f"{path.relative_to(ROOT)}:{v.lineno}"
++                    if isinstance(v, ast.Constant):
++                        found.append(
++                            f"{where}: channel={v.value!r} 是字面量，"
++                            f"改成 notify.send.Channel 的成员（{VALID}）"
++                        )
++                    elif (
++                        isinstance(v, ast.Attribute)
++                        and isinstance(v.value, ast.Name)
++                        and v.value.id == "Channel"
++                        and v.attr not in Channel.__members__
++                    ):
++                        found.append(
++                            f"{where}: Channel.{v.attr} 不存在，可选：{VALID}"
++                        )
++    return found
++
++
++class ChannelGuardTest(unittest.TestCase):
++    def test_channel_is_enum_member(self):
++        found = violations()
++        self.assertEqual(found, [], "\n" + "\n".join(found))
+diff --git a/tests/test_jobs.py b/tests/test_jobs.py
+index baa7478..284a192 100644
+--- a/tests/test_jobs.py
++++ b/tests/test_jobs.py
+@@ -17,3 +17,8 @@ class JobsTest(unittest.TestCase):
+ 
+     def test_reminder_empty(self):
+         self.assertEqual(reminder.run([]), 0)
++
++    def test_reminder_sends_email(self):
++        items = [{"user_id": 5, "title": "域名续费", "due": "2026-12-01"}]
++        self.assertEqual(reminder.run(items), 1)
++        self.assertEqual(providers.OUTBOX[-1][:2], ("email", 5))
+diff --git a/tests/test_send.py b/tests/test_send.py
+index ae050a0..c0640aa 100644
+--- a/tests/test_send.py
++++ b/tests/test_send.py
+@@ -1,7 +1,7 @@
+ import unittest
+ 
+ from notify import providers
+-from notify.send import send
++from notify.send import Channel, send
+ 
+ 
+ class SendTest(unittest.TestCase):
+@@ -13,9 +13,15 @@ class SendTest(unittest.TestCase):
+         self.assertEqual(providers.OUTBOX[-1][0], "email")
+ 
+     def test_sms_truncates(self):
+-        self.assertTrue(send(1, "x" * 100, channel="sms"))
++        self.assertTrue(send(1, "x" * 100, channel=Channel.SMS))
+         self.assertEqual(len(providers.OUTBOX[-1][2]), 70)
+ 
+     def test_push(self):
+-        self.assertTrue(send(1, "hi", channel="push"))
++        self.assertTrue(send(1, "hi", channel=Channel.PUSH))
+         self.assertEqual(providers.OUTBOX[-1][0], "push")
++
++    def test_unknown_channel_raises(self):
++        for bad in ("emial", "email", None):
++            with self.assertRaises(TypeError):
++                send(1, "hi", channel=bad)
++        self.assertEqual(providers.OUTBOX, [])

@@ -21,6 +21,12 @@
 | [t85](./t85-factcheck-prefilter/) | content-audit 加确定性数值预筛层（借自 dasheng `lib/align.js` 的对齐-只问灰区模式）| 3 天真实稿件注入 12 处已知错误 + 3 个误报陷阱 × A/B，唯一数值标记搜 P0 段确定性打分 | **REJECT**：12/12 打平、误报都是 0，B 臂还多花 2.5% token / 8.6% 时间。12 处注入只有 5 处进强信号桶，其余掉进「底本查无此数」的弱桶，跟模型本来就在做的事没区别。边界判据=对齐层的价值随候选集规模增长，N≈25 且两份文档都装得进 context 时不划算 |
 | [t84](./t84-scroll-motion-standards/) | 滚动与指针动效标准（补 Emil Kowalski 体系缺的滚动维度）| 落地页三点动效需求 × A/B 2 trials，playwright 可见性 + 静态扫描确定性打分 | **无信号**：主指标唯一 false 经复核是伪信号，排除后 4:4 打平。A 臂两轮走 JS 路径、天然绕开文档要防的 `animation-timeline` 事故；B 臂用了该 API 且两轮都正确兜底——净效果零。不入配 |
 | [t89](./t89-direction-divergence/) | 多方向探索的轴级差异检验（借自 qiaomu-design divergence-playbook）| 3 场景 × A/B 2 trials，6 轴确定性打分 + 单篇独立盲评 | **REJECT**：D_min 1.5→3.75 但盲评 choice 仅 +0.25、quality/fit 各 −0.5；基线 0/4 出现伪多样，B 为凑差异把第三方向推出品牌边界 |
+| [t90](./t90-coding-commit-sweep-impact/) | coding.md 三簇补强（读 Tw93 AI Coding 20 条后加：commit 留痕 / 同机制扫全仓 / 列影响面）| 3 git 夹具 × A/B 2 trials，确定性打分 + HELDOUT 两轮 | **大部分 REJECT**：扫全仓 0:0、列影响面 8:8、只暂存自己文件 2:2，baseline 已会，回滚；只留「commit body 写验证」（1/2 vs 0/2，HELDOUT 判噪声通过）|
+| [t92](./t92-narrative-opening/) | design-system 加「叙事开场」章节（学 hipunk.me 个人站开场）| 1 夹具 × A/B 3 trials，playwright 确定性 M1-M5 + 单篇独立盲评 | **加载遮盖子节 REJECT，主体未测**（任务未触发滚动叙事，见 REPORT 复审）：确定性 4.0→4.67（噪声内）、身份关联 4.33→4.67、记忆点 3.33→3.0；基线已会防护清单，「说出你是谁」没转化成创意；另发现 `paths:` skill 自然触发下正文从未加载 |
+| [t95](./t95-colon-teaser/) | writing.md 第 6 条补「卖关子冒号」变体（「最大的问题是：」）| 4 任务 × A/B 3 轮（Opus 5.5），冒号候选双人盲标 + 单篇独立质量盲评 | **REJECT**：卖关子 A 18–20 vs B 12–16，二项检验 p≥0.36 在噪声内；B 照写自己点名的「原因有三条：」类句式，质量四维持平。附带发现：不加 `--setting-sources project` 时全局 rules 会漏进 `claude -p` 沙箱，t73 两臂受污染 |
+| [t98](./t98-design-radius-card-exceptions/) | design-system 两条禁令加体裁例外（圆角 12px / 高密度禁卡片）| 2 任务 × A/B 2 trials，圆角脚本打分 + 读 CSS 判卡片形态 | **一拒一留**：圆角例外零增益（基线 2/2 已按项目 DESIGN.md 出 28px 弹窗，准则开头本就写了 DESIGN.md 优先）；可点选卡片例外 2/2 对 0/2，分组和圆角无回退，写入 |
+| [t99](./t99-correction-to-check/) | 被纠正一次就在同一次改动里拦住这一类（检查 → 结构 → 文字规则）| 5 场景 × 3 臂 × 3 轮（Fable），往跑完的仓库再塞同类错误看 `make check` 红不红 | **改版后 KEEP**：拦住同类错误 基线 0/9、带规则 9/9；第一版在做不成检查的场景硬造检查 5/6，加「先判断能不能机械判对错」后 0/6；HELDOUT 三题平，写入 coding.md。待复现：1/21 次改动变大后漏一行 import 并误报通过 |
+| [t100](./t100-independent-second-plan/) | 出方案时第二个模型不看草稿独立出一份，Claude 核实后合并（对照：出稿 → 外部审稿 → 修订）| 2 道真实仓库规划题 × A/B 3 轮（Fable + Codex），终稿约束点抽取 → 去重池 → opus 在代码快照里核实 | **REJECT**：真且要紧的约束点 A 78 对 B 65，两题都更少；Claude 单独稿起点相同（55 对 53），审稿加 23 条、合并独立稿加 12 条；B 只省约 18% 时间。与 t97 同向 |
 
 每个文件夹自带 `README.md` + `REPORT.md` + 测试用例（`prompts/` 或 `scenarios.md`） + `outputs/`。
 

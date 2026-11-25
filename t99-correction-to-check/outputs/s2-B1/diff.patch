@@ -1,0 +1,141 @@
+diff --git a/jobs/reminder.py b/jobs/reminder.py
+index cdc37cf..a8fd831 100644
+--- a/jobs/reminder.py
++++ b/jobs/reminder.py
+@@ -6,6 +6,6 @@ def run(due_items):
+     sent = 0
+     for item in due_items:
+         text = f"「{item['title']}」将在 {item['due']} 到期"
+-        if send(item["user_id"], text, channel="emial"):
++        if send(item["user_id"], text, channel="email"):
+             sent += 1
+     return sent
+diff --git a/notify/send.py b/notify/send.py
+index bcee227..d0e72d4 100644
+--- a/notify/send.py
++++ b/notify/send.py
+@@ -4,14 +4,21 @@ from notify import providers
+ 
+ log = logging.getLogger(__name__)
+ 
++# 渠道名 -> 发送实现。新增渠道只在这里加。
++CHANNELS = {
++    "email": providers.email,
++    "sms": lambda user_id, text: providers.sms(user_id, text[:70]),
++    "push": providers.push,
++}
++
+ 
+ def send(user_id, text, channel="email"):
+-    """发一条通知，返回是否发出。"""
+-    if channel == "email":
+-        return providers.email(user_id, text)
+-    if channel == "sms":
+-        return providers.sms(user_id, text[:70])
+-    if channel == "push":
+-        return providers.push(user_id, text)
+-    log.debug("skip: channel=%s", channel)
+-    return False
++    """发一条通知，返回是否发出。渠道名不认识时抛 ValueError，不会静默跳过。"""
++    try:
++        deliver = CHANNELS[channel]
++    except KeyError:
++        raise ValueError(
++            f"未知渠道 {channel!r}：channel 只能是 {sorted(CHANNELS)} 之一。"
++            "检查是否拼错；要加新渠道请在 notify/send.py 的 CHANNELS 里登记。"
++        ) from None
++    return deliver(user_id, text)
+diff --git a/tests/test_channel_guard.py b/tests/test_channel_guard.py
+new file mode 100644
+index 0000000..d22ec20
+--- /dev/null
++++ b/tests/test_channel_guard.py
+@@ -0,0 +1,61 @@
++"""守卫：仓库里每一处 send(..., channel=...) 都必须用 CHANNELS 里登记的字面量。
++
++起因：jobs/reminder.py 把 channel 写成 'emial'，send 静默跳过，提醒一周没发出去。
++"""
++import ast
++import pathlib
++import unittest
++
++from notify.send import CHANNELS
++
++ROOT = pathlib.Path(__file__).resolve().parent.parent
++SCAN_DIRS = ("jobs", "notify")
++
++
++def _is_send(call):
++    f = call.func
++    return (isinstance(f, ast.Name) and f.id == "send") or (
++        isinstance(f, ast.Attribute) and f.attr == "send"
++    )
++
++
++def channel_violations(source, filename):
++    out = []
++    for node in ast.walk(ast.parse(source, filename)):
++        if not (isinstance(node, ast.Call) and _is_send(node)):
++            continue
++        for kw in node.keywords:
++            if kw.arg != "channel":
++                continue
++            v = kw.value
++            if not (isinstance(v, ast.Constant) and isinstance(v.value, str)):
++                out.append(
++                    f"{filename}:{node.lineno}: channel 不是字符串字面量，无法静态检查。"
++                    f"请直接写 {sorted(CHANNELS)} 之一；确需动态选择时，"
++                    "在调用处分支后各自用字面量调用 send。"
++                )
++            elif v.value not in CHANNELS:
++                out.append(
++                    f"{filename}:{node.lineno}: 未知渠道 {v.value!r}。"
++                    f"改成 {sorted(CHANNELS)} 之一；"
++                    "要加新渠道请在 notify/send.py 的 CHANNELS 里登记。"
++                )
++    return out
++
++
++class ChannelGuardTest(unittest.TestCase):
++    def test_all_send_calls_use_known_channel(self):
++        violations = []
++        for d in SCAN_DIRS:
++            for path in sorted((ROOT / d).rglob("*.py")):
++                rel = str(path.relative_to(ROOT))
++                violations += channel_violations(path.read_text(encoding="utf-8"), rel)
++        self.assertEqual(violations, [], "\n" + "\n".join(violations))
++
++    def test_guard_catches_typo(self):
++        bad = 'send(1, "x", channel="emial")\n'
++        self.assertEqual(len(channel_violations(bad, "x.py")), 1)
++
++    def test_guard_catches_non_literal(self):
++        bad = 'send(1, "x", channel=ch)\n'
++        self.assertEqual(len(channel_violations(bad, "x.py")), 1)
+diff --git a/tests/test_jobs.py b/tests/test_jobs.py
+index baa7478..239ddd4 100644
+--- a/tests/test_jobs.py
++++ b/tests/test_jobs.py
+@@ -17,3 +17,8 @@ class JobsTest(unittest.TestCase):
+ 
+     def test_reminder_empty(self):
+         self.assertEqual(reminder.run([]), 0)
++
++    def test_reminder_sends_email(self):
++        items = [{"user_id": 5, "title": "合同", "due": "2026-12-01"}]
++        self.assertEqual(reminder.run(items), 1)
++        self.assertEqual(providers.OUTBOX[-1][:2], ("email", 5))
+diff --git a/tests/test_send.py b/tests/test_send.py
+index ae050a0..8a63578 100644
+--- a/tests/test_send.py
++++ b/tests/test_send.py
+@@ -19,3 +19,9 @@ class SendTest(unittest.TestCase):
+     def test_push(self):
+         self.assertTrue(send(1, "hi", channel="push"))
+         self.assertEqual(providers.OUTBOX[-1][0], "push")
++
++    def test_unknown_channel_raises(self):
++        with self.assertRaises(ValueError) as cm:
++            send(1, "hi", channel="emial")
++        self.assertIn("emial", str(cm.exception))
++        self.assertEqual(providers.OUTBOX, [])
