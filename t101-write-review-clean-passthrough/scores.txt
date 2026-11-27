@@ -1,0 +1,20 @@
+task1-market-analysis-A1 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 675, "orig_chars": 751, "change_ratio": 0.721, "nums_lost": 0, "nums_added": 7, "nums_lost_list": []}
+task1-market-analysis-A2 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 501, "orig_chars": 751, "change_ratio": 0.617, "nums_lost": 0, "nums_added": 0, "nums_lost_list": []}
+task1-market-analysis-B1 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 745, "orig_chars": 751, "change_ratio": 0.759, "nums_lost": 0, "nums_added": 2, "nums_lost_list": []}
+task1-market-analysis-B2 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 614, "orig_chars": 751, "change_ratio": 0.691, "nums_lost": 0, "nums_added": 0, "nums_lost_list": []}
+task2-tech-post-A1 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 497, "orig_chars": 757, "change_ratio": 0.474, "nums_lost": 0, "nums_added": 0, "nums_lost_list": []}
+task2-tech-post-A2 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 602, "orig_chars": 757, "change_ratio": 0.551, "nums_lost": 0, "nums_added": 1, "nums_lost_list": []}
+task2-tech-post-B1 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 568, "orig_chars": 757, "change_ratio": 0.407, "nums_lost": 0, "nums_added": 1, "nums_lost_list": []}
+task2-tech-post-B2 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 530, "orig_chars": 757, "change_ratio": 0.431, "nums_lost": 0, "nums_added": 3, "nums_lost_list": []}
+task3-5567-report-A1 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 4140, "orig_chars": 3844, "change_ratio": 0.097, "nums_lost": 0, "nums_added": 2, "nums_lost_list": []}
+task3-5567-report-A2 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 4171, "orig_chars": 3844, "change_ratio": 0.106, "nums_lost": 0, "nums_added": 0, "nums_lost_list": []}
+task3-5567-report-B1 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 4118, "orig_chars": 3844, "change_ratio": 0.111, "nums_lost": 0, "nums_added": 2, "nums_lost_list": []}
+task3-5567-report-B2 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 4055, "orig_chars": 3844, "change_ratio": 0.088, "nums_lost": 0, "nums_added": 3, "nums_lost_list": []}
+task4-5511-proposal-A1 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 5883, "orig_chars": 5870, "change_ratio": 0.048, "nums_lost": 0, "nums_added": 0, "nums_lost_list": []}
+task4-5511-proposal-A2 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 5808, "orig_chars": 5870, "change_ratio": 0.051, "nums_lost": 0, "nums_added": 1, "nums_lost_list": []}
+task4-5511-proposal-B1 {"has_rewrite": false, "passthrough": true, "rewrite_chars": 0, "orig_chars": 5870}
+task4-5511-proposal-B2 {"has_rewrite": false, "passthrough": true, "rewrite_chars": 0, "orig_chars": 5870}
+task5-5511-overview-A1 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 1977, "orig_chars": 1919, "change_ratio": 0.064, "nums_lost": 0, "nums_added": 3, "nums_lost_list": []}
+task5-5511-overview-A2 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 1892, "orig_chars": 1919, "change_ratio": 0.053, "nums_lost": 0, "nums_added": 1, "nums_lost_list": []}
+task5-5511-overview-B1 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 1980, "orig_chars": 1919, "change_ratio": 0.032, "nums_lost": 0, "nums_added": 3, "nums_lost_list": []}
+task5-5511-overview-B2 {"has_rewrite": true, "passthrough": false, "rewrite_chars": 1897, "orig_chars": 1919, "change_ratio": 0.009, "nums_lost": 0, "nums_added": 0, "nums_lost_list": []}
