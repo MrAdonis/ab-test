@@ -1,0 +1,49 @@
+当前目录是空的，我看不到你的项目，下面按经验概率排序，没有针对你的代码验证过。
+
+**我的判断：最可能是图片根本没进构建产物，或者进了但路径大小写对不上。** 这两类加起来占"本地好、Pages 上全挂"的大多数。"所有图片"都 404 而不是个别几张，更偏向前者（整个目录缺失或路径前缀整体错位）。
+
+## 验证顺序
+
+**第 1 步：先看 404 的 URL 长什么样（1 分钟，决定后面走哪条分支）**
+
+浏览器 Network 面板点开一张失败的图，看完整请求 URL，再 `curl -I <该URL>`。
+
+- URL 里带 `/src/`、`/assets/` 之外的源码路径、或 `../` → 引用方式有问题，走第 3 步
+- URL 多了或少了一层前缀（如 `/repo-name/images/x.png`，或缺了子路径） → base 路径配置，走第 4 步
+- URL 看着完全正确 → 文件没上去或大小写不对，走第 2 步
+
+**第 2 步：本地跑一次生产构建，检查产物目录**
+
+```bash
+npm run build
+find dist -iname "*.png" -o -iname "*.jpg" -o -iname "*.webp" | head
+```
+
+（`dist` 换成你的实际输出目录。）然后用 `npx wrangler pages dev dist` 或 `npx serve dist` 起产物，不要用 dev server。
+
+- 产物里没有图片 → 构建没把图拷进去。常见原因：图片放在 `src/` 下用字符串路径引用（dev server 能直接读源码目录，构建不会拷）；应该放 `public/` 或用 `import` 引入。
+- 本地产物有图，起起来也正常 → 问题在 Pages 侧，看第 5 步。
+- 本地产物起起来也 404 → 问题跟 Cloudflare 无关，是构建配置，回到第 3、4 步。
+
+同时比对大小写：macOS 文件系统默认不区分大小写，`Hero.PNG` 用 `hero.png` 引用在本地能过，Pages 上 404。`git ls-files | grep -i 图片名` 看 git 里记录的真实大小写，注意只改大小写的重命名 git 默认不会追踪，要 `git mv`。
+
+**第 3 步：检查引用写法**
+
+相对路径（`images/a.png`、`./a.png`）在嵌套路由下会解析错，尤其 Pages 会给目录式 URL 补尾斜杠，`/blog/post` 和 `/blog/post/` 下的相对路径解析结果不同。改成根绝对路径 `/images/a.png` 或走构建工具的 import。
+
+**第 4 步：检查 base / publicPath**
+
+Vite 的 `base`、Astro 的 `base`、Next 的 `basePath`/`assetPrefix`、Hugo 的 `baseURL`。从 GitHub Pages 迁过来的项目经常残留 `/repo-name/` 前缀；Hugo 的 `baseURL` 写死成旧域名也会让图片指到别处。
+
+**第 5 步：Pages 侧配置**
+
+- 项目设置里的 **Build output directory** 是否与实际输出一致（填成了仓库根或上一层，HTML 可能碰巧能出来，资源路径整体错位）
+- 看那次部署的构建日志，确认上传文件数是否合理，有没有图片处理步骤报错后被吞掉
+- 图片是否被 `.gitignore` 忽略，或用了 **Git LFS**——Pages 构建环境拿到的可能是 LFS 指针文件而非真图（这种通常表现为图片损坏而不是 404，但值得一眼排除）
+- 单文件超过 25 MiB 会被 Pages 拒绝
+- `_redirects` / `_routes.json` / Functions 是否把 `/images/*` 之类的路径拦走了
+- 如果用了框架的图片优化（Next `next/image`、Astro 的 `/_image` 端点），这类运行时端点在纯静态 Pages 上不存在，需要换成构建期优化或 Cloudflare 适配器
+
+## 一个快速定位的捷径
+
+第 1 步和第 2 步做完基本就能定性。如果你把下面三样贴给我，我可以直接告诉你是哪一条：一个 404 图片的完整 URL、HTML/代码里对应的引用写法、你用的框架和 Pages 的 build output directory 设置。项目在本机的话告诉我路径，我直接进去查。

@@ -1,0 +1,7 @@
+done cand_T3r2_1 rc=0
+done base_T3r2_1 rc=0
+done cand_T3r2_2 rc=0
+done cand_T3r2_3 rc=0
+done base_T3r2_3 rc=0
+done base_T3r2_2 rc=0
+ALLDONE

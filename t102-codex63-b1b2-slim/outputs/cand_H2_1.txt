@@ -1,0 +1,24 @@
+CLI 和测试都写好了，但**测试我没能跑**：这个会话里执行命令需要审批而没有审批入口，pytest 和手动试跑都被自动拒绝。代码只经过我逐行人工核对，请你自己跑一次确认：
+
+```
+cd /private/tmp/wk102-013744-21 && python3 -m pytest -q
+```
+
+文件是 `/private/tmp/wk102-013744-21/dirstat.py` 和 `/private/tmp/wk102-013744-21/test_dirstat.py`（14 个用例，覆盖正常、边界、错误三类路径，外加两个真实子进程调用）。
+
+用法是 `dirstat.py <目录> [--json] [--no-recursive]`。默认输出按字节数降序的人读表格。加 `--json` 后 stdout 只有一个 JSON 对象，成功和失败同一结构：
+
+```
+{"success": true,  "data": {"path", "total_files", "total_bytes", "skipped", "extensions": [{"ext", "files", "bytes"}]}, "error": null}
+{"success": false, "data": null, "error": {"code": "NOT_FOUND", "message": "目录不存在: ..."}}
+```
+
+错误码有 `NOT_FOUND`、`NOT_A_DIRECTORY`、`PERMISSION_DENIED`、`USAGE`（参数写错也走结构化报错），失败时退出码为 2。不加 `--json` 时报错是 stderr 上的一行 `error [CODE]: ...`，不会出现 traceback。`--help` 里带了可复制的示例和这份输出契约。
+
+几个我替你定的行为，不合适就说：
+
+- **递归**：默认递归统计，`--no-recursive` 只看顶层。
+- **扩展名**：统一转小写（`.PY` 并入 `.py`），只取最后一段（`c.tar.gz` 记为 `.gz`）。
+- **无扩展名**：`README` 和 `.bashrc` 这类点文件都记为 `(none)`。
+- **符号链接**：不跟随，链接本身也不计入。
+- **读不了的条目**：不中断整次统计，计入 `skipped` 字段。

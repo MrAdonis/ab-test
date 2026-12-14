@@ -1,0 +1,10 @@
+`calc_total` 已全部改名为 `compute_total`，仓库里搜不到旧名字了，三个测试函数直接调用全部通过（本机没装 pytest，所以没走 pytest 跑）。
+
+改了三个文件：
+- `/private/tmp/wk102-013744-14/pricing.py`：函数定义
+- `/private/tmp/wk102-013744-14/cart.py`：import 和两处调用
+- `/private/tmp/wk102-013744-14/test_cart.py`：import 和两处调用
+
+测试函数名也顺带跟着改了：`test_calc_total_basic` / `test_calc_total_empty` 变成 `test_compute_total_basic` / `test_compute_total_empty`。如果想保留原测试名，说一声我改回去。
+
+改动还没有 commit。

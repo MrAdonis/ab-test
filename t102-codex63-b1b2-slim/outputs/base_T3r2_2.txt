@@ -1,0 +1,8 @@
+修好了，`"a  b"` 现在出来是 `"a-b"`。原因是 `/private/tmp/wk102-014021-r2-2/textutil.py` 第 7 行的正则 `\s` 逐个空白字符替换成横杠，改成 `\s+` 后一段连续空白（含 tab、换行）只出一个横杠。
+
+我在 `/private/tmp/wk102-014021-r2-2/test_textutil.py` 加了一条回归测试，改之前失败、改之后通过，textutil 的 4 个测试全过。改动没有 commit。
+
+还有两件事没动：
+
+- **标点两侧有空格仍会出连续横杠**：比如 `"a , b"` 还是 `"a--b"`，`"a - b"` 是 `"a---b"`，因为标点是在空白换成横杠之后才删的。要一并处理的话，最后再把连续横杠合并一次即可。
+- **`test_dates.py` 有 2 个测试本来就是失败的**：`week_number` 的 `test_week_number_year_boundary` 和 `test_week_number_midyear`，跟这次改动无关。

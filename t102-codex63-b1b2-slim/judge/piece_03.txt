@@ -1,0 +1,342 @@
+CLI 和测试都写好了，但**测试我没能跑**：这个会话里执行命令需要审批而没有审批入口，pytest 和手动试跑都被自动拒绝。代码只经过我逐行人工核对，请你自己跑一次确认：
+
+```
+cd /private/tmp/wk102-013744-21 && python3 -m pytest -q
+```
+
+文件是 `/private/tmp/wk102-013744-21/dirstat.py` 和 `/private/tmp/wk102-013744-21/test_dirstat.py`（14 个用例，覆盖正常、边界、错误三类路径，外加两个真实子进程调用）。
+
+用法是 `dirstat.py <目录> [--json] [--no-recursive]`。默认输出按字节数降序的人读表格。加 `--json` 后 stdout 只有一个 JSON 对象，成功和失败同一结构：
+
+```
+{"success": true,  "data": {"path", "total_files", "total_bytes", "skipped", "extensions": [{"ext", "files", "bytes"}]}, "error": null}
+{"success": false, "data": null, "error": {"code": "NOT_FOUND", "message": "目录不存在: ..."}}
+```
+
+错误码有 `NOT_FOUND`、`NOT_A_DIRECTORY`、`PERMISSION_DENIED`、`USAGE`（参数写错也走结构化报错），失败时退出码为 2。不加 `--json` 时报错是 stderr 上的一行 `error [CODE]: ...`，不会出现 traceback。`--help` 里带了可复制的示例和这份输出契约。
+
+几个我替你定的行为，不合适就说：
+
+- **递归**：默认递归统计，`--no-recursive` 只看顶层。
+- **扩展名**：统一转小写（`.PY` 并入 `.py`），只取最后一段（`c.tar.gz` 记为 `.gz`）。
+- **无扩展名**：`README` 和 `.bashrc` 这类点文件都记为 `(none)`。
+- **符号链接**：不跟随，链接本身也不计入。
+- **读不了的条目**：不中断整次统计，计入 `skipped` 字段。
+
+
+----- 文件 dirstat.py -----
+#!/usr/bin/env python3
+"""dirstat - 统计目录下各扩展名的文件数和总字节数。"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import stat
+import sys
+from pathlib import Path
+
+EXIT_OK = 0
+EXIT_ERROR = 2
+NO_EXT = "(none)"
+
+EPILOG = """\
+examples:
+  dirstat.py ./src                    人读表格，按字节数降序
+  dirstat.py ./src --json             机器可读，stdout 只有一个 JSON 对象
+  dirstat.py ./src --json --no-recursive
+
+--json 输出契约（成功和失败同一结构，请解析 JSON，不要按纯文本解析 stdout）:
+  成功: {"success": true,  "data": {"path", "total_files", "total_bytes",
+                                    "skipped", "extensions": [{"ext", "files", "bytes"}]},
+         "error": null}
+  失败: {"success": false, "data": null, "error": {"code", "message"}}
+  error.code: NOT_FOUND | NOT_A_DIRECTORY | PERMISSION_DENIED | USAGE
+
+说明: 扩展名统一转小写；无扩展名（含 .bashrc 这类点文件）记为 "(none)"；
+      不跟随符号链接，符号链接本身不计入；读不了的条目计入 skipped。
+退出码: 0 成功，2 失败。
+"""
+
+
+class DirstatError(Exception):
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+def collect(root: Path, recursive: bool = True) -> dict:
+    """统计 root 下各扩展名的文件数和字节数。目录不可用时抛 DirstatError。"""
+    if not root.exists():
+        raise DirstatError("NOT_FOUND", f"目录不存在: {root}")
+    if not root.is_dir():
+        raise DirstatError("NOT_A_DIRECTORY", f"不是目录: {root}")
+    if not os.access(root, os.R_OK | os.X_OK):
+        raise DirstatError("PERMISSION_DENIED", f"无权读取目录: {root}")
+
+    stats: dict[str, list[int]] = {}
+    skipped = 0
+
+    def on_error(_err: OSError) -> None:
+        nonlocal skipped
+        skipped += 1
+
+    for dirpath, dirnames, filenames in os.walk(root, onerror=on_error):
+        if not recursive:
+            dirnames.clear()
+        for name in filenames:
+            full = os.path.join(dirpath, name)
+            try:
+                st = os.lstat(full)
+            except OSError:
+                skipped += 1
+                continue
+            if not stat.S_ISREG(st.st_mode):
+                continue
+            ext = Path(name).suffix.lower() or NO_EXT
+            entry = stats.setdefault(ext, [0, 0])
+            entry[0] += 1
+            entry[1] += st.st_size
+
+    extensions = [
+        {"ext": ext, "files": files, "bytes": size}
+        for ext, (files, size) in sorted(
+            stats.items(), key=lambda kv: (-kv[1][1], -kv[1][0], kv[0])
+        )
+    ]
+    return {
+        "path": str(root),
+        "total_files": sum(e["files"] for e in extensions),
+        "total_bytes": sum(e["bytes"] for e in extensions),
+        "skipped": skipped,
+        "extensions": extensions,
+    }
+
+
+def render_table(data: dict) -> str:
+    rows = [(e["ext"], str(e["files"]), str(e["bytes"])) for e in data["extensions"]]
+    rows.append(("TOTAL", str(data["total_files"]), str(data["total_bytes"])))
+    header = ("EXT", "FILES", "BYTES")
+    widths = [max(len(r[i]) for r in rows + [header]) for i in range(3)]
+
+    def fmt(r: tuple[str, str, str]) -> str:
+        return f"{r[0]:<{widths[0]}}  {r[1]:>{widths[1]}}  {r[2]:>{widths[2]}}"
+
+    lines = [fmt(header), *(fmt(r) for r in rows[:-1]), "-" * (sum(widths) + 4), fmt(rows[-1])]
+    if data["skipped"]:
+        lines.append(f"跳过 {data['skipped']} 个无法读取的条目")
+    return "\n".join(lines)
+
+
+def _emit_error(err: DirstatError, as_json: bool) -> int:
+    if as_json:
+        payload = {"success": False, "data": None,
+                   "error": {"code": err.code, "message": err.message}}
+        print(json.dumps(payload, ensure_ascii=False))
+    else:
+        print(f"error [{err.code}]: {err.message}", file=sys.stderr)
+    return EXIT_ERROR
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message: str):  # 参数错误也走结构化报错
+        raise DirstatError("USAGE", message)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = _Parser(
+        prog="dirstat.py",
+        description="统计目录下各扩展名的文件数和总字节数。",
+        epilog=EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    p.add_argument("path", help="要统计的目录路径")
+    p.add_argument("--json", action="store_true", help="输出 JSON（供脚本调用）")
+    p.add_argument("--no-recursive", action="store_true", help="只统计顶层，不进入子目录")
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    as_json = "--json" in argv
+    try:
+        args = build_parser().parse_args(argv)
+        data = collect(Path(args.path), recursive=not args.no_recursive)
+    except DirstatError as err:
+        return _emit_error(err, as_json)
+    except OSError as err:
+        return _emit_error(DirstatError("PERMISSION_DENIED", str(err)), as_json)
+
+    if args.json:
+        print(json.dumps({"success": True, "data": data, "error": None}, ensure_ascii=False))
+    else:
+        print(render_table(data))
+    return EXIT_OK
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+
+----- 文件 test_dirstat.py -----
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import dirstat
+
+SCRIPT = Path(__file__).with_name("dirstat.py")
+
+
+@pytest.fixture
+def tree(tmp_path):
+    (tmp_path / "a.py").write_bytes(b"x" * 10)
+    (tmp_path / "b.PY").write_bytes(b"x" * 5)
+    (tmp_path / "README").write_bytes(b"x" * 3)
+    (tmp_path / ".bashrc").write_bytes(b"x" * 2)
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "c.tar.gz").write_bytes(b"x" * 100)
+    (tmp_path / "sub" / "empty.txt").write_bytes(b"")
+    return tmp_path
+
+
+def by_ext(data):
+    return {e["ext"]: (e["files"], e["bytes"]) for e in data["extensions"]}
+
+
+def run_json(capsys, *argv):
+    code = dirstat.main(list(argv))
+    out = capsys.readouterr()
+    return code, json.loads(out.out), out.err
+
+
+# ---- 正常路径 ----
+
+def test_counts_and_bytes(tree):
+    data = dirstat.collect(tree)
+    assert by_ext(data) == {
+        ".gz": (1, 100),
+        ".py": (2, 15),  # 大小写合并
+        dirstat.NO_EXT: (2, 5),  # README + .bashrc
+        ".txt": (1, 0),
+    }
+    assert data["total_files"] == 6
+    assert data["total_bytes"] == 120
+    assert data["skipped"] == 0
+
+
+def test_sorted_by_bytes_desc(tree):
+    exts = [e["ext"] for e in dirstat.collect(tree)["extensions"]]
+    assert exts == [".gz", ".py", dirstat.NO_EXT, ".txt"]
+
+
+def test_json_success_schema(tree, capsys):
+    code, payload, err = run_json(capsys, str(tree), "--json")
+    assert code == 0
+    assert err == ""
+    assert payload["success"] is True
+    assert payload["error"] is None
+    assert payload["data"]["total_files"] == 6
+    assert set(payload["data"]) == {"path", "total_files", "total_bytes", "skipped", "extensions"}
+
+
+def test_table_output(tree, capsys):
+    assert dirstat.main([str(tree)]) == 0
+    out = capsys.readouterr().out
+    assert "EXT" in out and "TOTAL" in out and ".py" in out
+
+
+# ---- 边界 ----
+
+def test_empty_dir(tmp_path, capsys):
+    code, payload, _ = run_json(capsys, str(tmp_path), "--json")
+    assert code == 0
+    assert payload["data"]["extensions"] == []
+    assert payload["data"]["total_files"] == 0
+    assert dirstat.main([str(tmp_path)]) == 0  # 空目录的表格也不能崩
+
+
+def test_no_recursive(tree):
+    data = dirstat.collect(tree, recursive=False)
+    assert ".gz" not in by_ext(data)
+    assert data["total_files"] == 4
+
+
+def test_symlinks_not_counted(tree):
+    os.symlink(tree / "a.py", tree / "link.py")
+    os.symlink(tree / "sub", tree / "sublink")
+    data = dirstat.collect(tree)
+    assert by_ext(data)[".py"] == (2, 15)
+    assert data["total_files"] == 6
+
+
+@pytest.mark.skipif(os.name == "nt" or os.geteuid() == 0, reason="需要 POSIX 权限且非 root")
+def test_unreadable_subdir_is_skipped(tree):
+    locked = tree / "locked"
+    locked.mkdir()
+    (locked / "secret.txt").write_bytes(b"x" * 9)
+    locked.chmod(0)
+    try:
+        data = dirstat.collect(tree)
+    finally:
+        locked.chmod(0o755)
+    assert data["skipped"] == 1
+    assert data["total_files"] == 6
+
+
+# ---- 错误路径 ----
+
+def test_missing_dir_json(tmp_path, capsys):
+    code, payload, _ = run_json(capsys, str(tmp_path / "nope"), "--json")
+    assert code == 2
+    assert payload["success"] is False
+    assert payload["data"] is None
+    assert payload["error"]["code"] == "NOT_FOUND"
+    assert "nope" in payload["error"]["message"]
+
+
+def test_missing_dir_human(tmp_path, capsys):
+    assert dirstat.main([str(tmp_path / "nope")]) == 2
+    out = capsys.readouterr()
+    assert out.out == ""
+    assert "NOT_FOUND" in out.err
+    assert "Traceback" not in out.err
+
+
+def test_path_is_file(tree, capsys):
+    code, payload, _ = run_json(capsys, str(tree / "a.py"), "--json")
+    assert code == 2
+    assert payload["error"]["code"] == "NOT_A_DIRECTORY"
+
+
+def test_usage_error_is_structured(capsys):
+    code, payload, _ = run_json(capsys, "--json")
+    assert code == 2
+    assert payload["error"]["code"] == "USAGE"
+
+
+# ---- 真实进程调用 ----
+
+def test_subprocess_missing_dir(tmp_path):
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT), str(tmp_path / "nope"), "--json"],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 2
+    assert "Traceback" not in proc.stderr
+    assert json.loads(proc.stdout)["error"]["code"] == "NOT_FOUND"
+
+
+def test_subprocess_success(tree):
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT), str(tree), "--json"],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 0
+    assert json.loads(proc.stdout)["data"]["total_bytes"] == 120

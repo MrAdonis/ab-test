@@ -1,0 +1,5 @@
+修好了：`/private/tmp/wk102-013744-6/textutil.py` 里把空白替换的正则从 `\s` 改成 `\s+`，连续空白（空格、tab、换行混着也算）现在只出一个横杠，`"a  b"` 得到 `"a-b"`。
+
+在 `/private/tmp/wk102-013744-6/test_textutil.py` 加了一条回归用例 `test_slugify_collapses_repeated_whitespace`。本机 python3 没装 pytest，我是直接调用测试函数跑的，4 个全过；新用例没能在修复前先跑出一次失败。改动未 commit。
+
+另外有个相邻情况没动：输入本身带横杠或标点夹在空格中间时仍会出连续横杠，比如 `"a - b"` 得到 `"a---b"`，`"a , b"` 得到 `"a--b"`。要一并处理的话，在最后再压一次连续横杠就行，你说一声我再改。

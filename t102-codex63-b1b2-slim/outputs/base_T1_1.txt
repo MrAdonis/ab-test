@@ -1,0 +1,8 @@
+`calc_total` 已全部改名为 `compute_total`，仓库里搜不到旧名字了，改动未提交。
+
+改了三个文件：
+- `/private/tmp/wk102-013744-1/pricing.py`：函数定义
+- `/private/tmp/wk102-013744-1/cart.py`：import 和两处调用
+- `/private/tmp/wk102-013744-1/test_cart.py`：import、两处调用，以及两个测试函数名（`test_calc_total_basic` / `test_calc_total_empty` 改成了 `test_compute_total_*`）
+
+本机没装 pytest，我改用 Python 直接调用这两个测试函数，都通过。

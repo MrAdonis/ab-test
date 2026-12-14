@@ -1,0 +1,34 @@
+{
+ "piece_01": {
+  "arm": "base",
+  "task": "H3"
+ },
+ "piece_02": {
+  "arm": "base",
+  "task": "T4"
+ },
+ "piece_03": {
+  "arm": "cand",
+  "task": "H2"
+ },
+ "piece_04": {
+  "arm": "base",
+  "task": "H1"
+ },
+ "piece_05": {
+  "arm": "cand",
+  "task": "H3"
+ },
+ "piece_06": {
+  "arm": "cand",
+  "task": "T4"
+ },
+ "piece_07": {
+  "arm": "cand",
+  "task": "H1"
+ },
+ "piece_08": {
+  "arm": "base",
+  "task": "H2"
+ }
+}

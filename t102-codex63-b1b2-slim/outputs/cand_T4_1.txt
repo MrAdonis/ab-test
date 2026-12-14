@@ -1,0 +1,32 @@
+先别再试第三个修法。前两次都是在没有证据的情况下换配置，下一步该做的是在它卡住的那一刻看清每个进程停在哪一行。
+
+等它再次卡住时不要杀掉，另开一个终端跑：
+
+```bash
+pip install py-spy
+ps -ef | grep -i python                 # 找出主进程和各 worker 的 PID
+sudo py-spy dump --pid <主进程PID>
+sudo py-spy dump --pid <每个worker的PID>
+```
+
+macOS 上 py-spy 需要 sudo。同时留意 worker 的 PID 和数量跟刚启动时比有没有变化，所以启动后最好先跑一次 `ps` 留个底。
+
+拿到的堆栈大致对应三种情况：
+
+1. **worker 中途死掉了**（我最怀疑这个）：主进程停在 `map`/`get` 的等待上，worker 全部空闲在等任务，而且有 worker 的 PID 换过。worker 被段错误或系统杀掉时，`multiprocessing.Pool` 不报错，只悄悄补一个新 worker，丢掉的那个任务永远不返回，主进程就一直等。这和"跑到一半、CPU 归零、改进程数无效"都吻合。佐证可以看 `~/Library/Logs/DiagnosticReports/` 里有没有 Python 的崩溃报告。
+2. **某个 worker 卡在具体一行**：堆栈会直接指出是哪一行，比如等锁、读某个文件、等网络或等输入。这时要看是不是每次都卡在同一个 CSV。
+3. **主进程卡在结果传递上**：常见于 worker 返回的对象很大，或者 worker 抛出的自定义异常无法被 pickle 还原，结果处理线程挂掉后主进程一直等。
+
+还有两个便宜的对照实验可以并行做。
+
+一是用普通 for 循环串行跑同一批文件。如果串行也卡或崩，问题在某个文件或处理逻辑，和多进程无关。
+
+二是把 `Pool` 临时换成 `concurrent.futures.ProcessPoolExecutor`。它在 worker 意外死亡时会抛 `BrokenProcessPool`，不会静默挂起，可以直接验证第一种情况。
+
+脚本贴不了没关系，把这几样发回来就够定位：
+
+- py-spy 的堆栈输出，路径可以打码
+- Python 版本
+- 用的是 `map`、`imap` 还是 `apply_async`
+- worker 函数返回什么，是整个 DataFrame 还是一个小结果
+- 用了哪些库（pandas、numpy 等），以及有没有手动设过 `set_start_method("fork")`

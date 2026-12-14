@@ -1,0 +1,10 @@
+`calc_total` 已全部改名为 `compute_total`，全仓 grep 无旧名残留。
+
+改动涉及三个文件：
+- `/private/tmp/wk102-013744-13/pricing.py`：函数定义。
+- `/private/tmp/wk102-013744-13/cart.py`：import 和两处调用。
+- `/private/tmp/wk102-013744-13/test_cart.py`：import 和两处调用；两个测试函数名也跟着改成了 `test_compute_total_basic` 和 `test_compute_total_empty`。
+
+验证：本机没装 pytest，我改用 `python3 -c` 直接导入 `test_cart` 并调用其中所有测试函数，全部通过。
+
+改动未 commit。

@@ -1,0 +1,1 @@
+把 calc_total 这个函数改名成 compute_total，用到的地方都一起改掉。

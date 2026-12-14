@@ -1,0 +1,6 @@
+base_T3r2_1 /tmp/wk102-014021-r2-1
+base_T3r2_2 /tmp/wk102-014021-r2-2
+base_T3r2_3 /tmp/wk102-014021-r2-3
+cand_T3r2_1 /tmp/wk102-014021-r2-4
+cand_T3r2_2 /tmp/wk102-014021-r2-5
+cand_T3r2_3 /tmp/wk102-014021-r2-6

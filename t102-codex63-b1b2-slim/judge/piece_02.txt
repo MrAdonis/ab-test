@@ -1,0 +1,26 @@
+先停止换参数重试。前两次修复都是在猜，而「CPU 掉到零」说明这是所有进程都在等一个永远不会来的东西，不是慢。下一步是在它卡住的那一刻，看每个进程停在哪一行。
+
+**1. 卡住时抓现场**（最重要，不用改代码）
+
+```bash
+ps aux | grep python          # 数一下 worker 还剩几个
+pip install py-spy
+sudo py-spy dump --pid <PID>  # 主进程和每个 worker 各来一次
+```
+
+- **worker 少了**：有 worker 被杀掉了（多半是内存爆了，或 C 扩展崩了）。`multiprocessing.Pool` 发现不了 worker 死亡，主进程会永远等那个结果。
+- **worker 都在，且全停在 `recv` / `get` 之类的等任务位置，主进程也在等**：某个任务的结果丢了，同样指向 worker 中途死过又被 Pool 补上了。
+- **某个 worker 停在你自己的代码里**：那一行就是答案，比如读某个文件、等锁、等 `input()`、等网络。
+- **worker 停在 `send` / `put`**：返回值或队列里的数据太大，管道塞满了而对面没人读。
+
+**2. 给每个任务打日志**
+
+在 worker 函数开头和结尾各打一行，带文件名和 `os.getpid()`，并加 `flush=True`。卡住后看哪个文件只有开始、没有结束，然后把那个文件单独拿出来，不用 Pool 直接跑。如果每次都卡在同一个文件，问题在数据或处理逻辑，和并行无关。
+
+**3. 换成 `concurrent.futures.ProcessPoolExecutor`**
+
+接口几乎一样，但 worker 意外死亡时它会抛 `BrokenProcessPool`，不会静默挂住。
+
+我的判断：最可能是某个 worker 被杀了而 Pool 在死等，其次是某个特定 CSV 让 worker 卡在自己的代码里。从 8 改到 4 没用，稍微偏向后者，或者是单个大文件就足以撑爆内存。
+
+把 `py-spy dump` 的输出贴给我（只是调用栈，不含脚本内容），基本就能定位。另外告诉我三件事会有帮助：每次是否卡在差不多的进度，Python 版本，以及有没有手动设过 `set_start_method("fork")`。

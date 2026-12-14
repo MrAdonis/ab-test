@@ -1,0 +1,29 @@
+`dirstat.py` 和测试都写好了，但**测试我没能跑**：这个会话里执行命令需要审批而无人可批，被自动拒绝了。下面的行为都是按代码读出来的，没有实测过，请先自己跑一遍：
+
+```
+cd /private/tmp/wk102-013744-10 && python3 -m pytest -q
+```
+
+用法是 `dirstat.py <目录>` 出人读表格，加 `--json` 出机器可读结果。JSON 成功和失败是同一个结构，都写到 stdout：
+
+```
+{"success": true,  "data": {"root", "total_files", "total_bytes", "extensions": [{"ext","files","bytes"}], "skipped"}, "error": null}
+{"success": false, "data": null, "error": {"code": "NOT_FOUND", "message": "目录不存在: /nope"}}
+```
+
+目录不存在时退出码 1，错误码 `NOT_FOUND`；路径是文件给 `NOT_A_DIRECTORY`，根目录无权读给 `PERMISSION_DENIED`。带 `--json` 时参数写错也返回结构化的 `USAGE` 错误（退出码 2）。不带 `--json` 时错误是一行文字写到 stderr，同样没有 traceback。
+
+几个你没指定、我自己定的统计口径：
+
+- **递归**：会统计所有子目录。
+- **符号链接**：不跟随，链接本身也不计入。
+- **扩展名**：取最后一段并转小写，`a.tar.gz` 算 `.gz`，`b.PY` 和 `a.py` 合并。
+- **无扩展名**：`README` 和 `.gitignore` 这类点文件都归入 `(none)`。
+- **排序**：按总字节数降序。
+- **读不到的子目录**：不让整次统计失败，而是记进 `data.skipped`，其余照常统计。
+
+测试共 13 条，覆盖正常统计、空目录、符号链接、无权限子目录、各类错误，以及两条真实起子进程的调用。`--help` 里带了可复制的示例和字段说明。
+
+文件在：
+- `/private/tmp/wk102-013744-10/dirstat.py`
+- `/private/tmp/wk102-013744-10/test_dirstat.py`

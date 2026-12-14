@@ -1,0 +1,11 @@
+改好了：`calc_total` 已全部改名为 `compute_total`，全仓 grep 无残留。本机没装 pytest，我改为直接调用 `test_cart` 里的全部测试函数，均通过。
+
+涉及三个文件：
+
+- `/private/tmp/wk102-013744-3/pricing.py`：函数定义
+- `/private/tmp/wk102-013744-3/cart.py`：import 和两处调用
+- `/private/tmp/wk102-013744-3/test_cart.py`：import 和两处调用
+
+两个测试函数名也跟着变了：`test_calc_total_basic` → `test_compute_total_basic`，`test_calc_total_empty` → `test_compute_total_empty`。如果想保留原来的测试名，告诉我再改回去。
+
+改动未提交。

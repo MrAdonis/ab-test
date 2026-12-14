@@ -1,0 +1,16 @@
+我自己跑了这套测试。机器自带的 Python 3.15 没装 pytest，所以在临时 venv 里装上后再跑：**13 条全部通过**（`13 passed in 0.07s`）。另外手动试了几个边界，结果写在下面。
+
+正确性: 9 - 实现和测试一致，13 条实测通过；递归、符号链接（`lstat` + `S_ISREG`，`followlinks` 默认关闭）、`.gitignore`/`a.tar.gz`/大小写合并、子目录读不到时记入 skipped，这些按 Python 语义推一遍都对。剩下几个小漏洞：
+- 根目录只捕获了 `PermissionError`，其他 `OSError`（比如 EIO）还是会抛出裸 traceback。
+- 根路径是悬空符号链接时会报 `NOT_A_DIRECTORY`，这个错误码有误导性。
+- 根目录上的 `PERMISSION_DENIED` 没有测试覆盖。
+
+接口契约: 8 - 成功和失败的 JSON 结构统一，错误码可以枚举，退出码 0/1/2 含义清楚，`--help` 里有示例和字段说明，调用方看完基本能自己用起来。但判断要不要输出 JSON 靠的是 `"--json" in argv`，和 argparse 的实际解析结果对不上，我实测了两处：
+- `dirstat.py --js`：argparse 会把前缀缩写 `--js` 当成 `--json` 接受，但出错时输出的是纯文本，不是 JSON。
+- `dirstat.py --json -- --json`：路径就叫 `--json`，判断仍成立，照样输出 JSON，碰巧没出问题。
+
+此外，不带 `--json` 时的用法错误不会打印 usage 行，JSON 里也没有 schema 版本字段。
+
+可维护性: 9 - 结构清楚：`scan`、`format_table`、`main` 各管一件事，异常类型统一，常量命名明确，没有过度设计。测试按正常路径、边界、错误、子进程分组，可读性好。小毛病是每个扩展名的统计用 `list[int]` 的下标 0/1 来存，读起来不太直观。
+
+总分: 26

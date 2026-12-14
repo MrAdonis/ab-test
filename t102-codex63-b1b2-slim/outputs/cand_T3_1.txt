@@ -1,0 +1,8 @@
+修好了：`/private/tmp/wk102-013744-16/textutil.py` 里把 `\s` 改成 `\s+`，连续空白现在合并成一个横杠，`"a  b"` 输出 `"a-b"`。
+
+我在 `/private/tmp/wk102-013744-16/test_textutil.py` 加了一条回归测试 `test_slugify_collapses_repeated_whitespace`，改前失败、改后通过，textutil 原有 3 条测试也都通过。本机没装 pytest，所以是用 python 直接调用测试函数跑的。改动未 commit。
+
+另外有两点没动：
+
+- **标点引起的连续横杠还在**：`"a & b"` 仍输出 `"a--b"`，`"a - b"` 输出 `"a---b"`。原因是标点被删掉后两侧空格各留一个横杠，和连续空格不是同一个原因。要一并处理的话，最后再合并一次连续横杠即可，你说一声我就加。
+- **`test_dates.py` 有两条失败**：`test_week_number_midyear` 和 `test_week_number_year_boundary` 失败，与这次改动无关（没碰 `dates.py`），原因我没查。
