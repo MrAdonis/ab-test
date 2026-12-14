@@ -1,0 +1,33 @@
+**结论：纯内容站的新项目，Astro 已经是更合理的默认选项；Next.js 守住的是"内容站挂在应用旁边"的场景。**
+
+以下数字和事件均凭记忆，没有联网核实，关键处已标注。
+
+## 分场景判断
+
+| 场景 | 判断 | 依据 |
+|---|---|---|
+| 博客 / 个人站 | Astro 占优 | 默认零 JS 输出，Content Collections 对 Markdown/MDX 做类型校验；Next.js 做博客要自己拼 MDX 管线，还要理解 RSC 和缓存模型 |
+| 文档站 | Astro 占优，但对手不是 Next.js 本体 | 对手是 Starlight（Astro 官方）对 Docusaurus、Mintlify，以及 Next.js 生态的 Fumadocs、Nextra。Cloudflare 的文档站已迁到 Starlight |
+| 营销页 | 未分胜负 | Next.js 在 headless CMS 预览、A/B 测试、个性化上集成更成熟；Astro 赢在性能和简单。两边还共同面对 Webflow、Framer |
+
+## 三个关键变量
+
+1. **架构**：Astro 的 islands 架构默认只发 HTML，交互组件按需加载。Next.js 即使是静态页也带 React 运行时。HTTP Archive 的 Core Web Vitals 数据里，Astro 站点通过率长期明显高于 Next.js（约 60% 对约 30% 量级，[来源未核实]）。这里有选择偏差，因为 Astro 站点本来就更简单。
+2. **复杂度**：Next.js 的 App Router 缓存语义在 14、15、16 三个大版本里连续调整。2025 年又出了两个严重漏洞：中间件绕过（CVE-2025-29927）和 RSC 远程代码执行（CVE-2025-55182）。对只想发文章的团队，这是纯成本。
+3. **归属**：2026 年 1 月 Cloudflare 收购了 Astro 团队，框架保持 MIT 开源。同期 Cloudflare 还发布了在 Vite 上重新实现 Next.js API 的 vinext。两个框架的竞争因此也是 Cloudflare 和 Vercel 的平台竞争。
+
+## Next.js 的基本盘
+
+- **体量差距仍大**：npm 周下载量 Next.js 约千万级，Astro 约百万级以下（估计，且受 CI 流量干扰）。State of JS 2024 里 Astro 的满意度居元框架前列，Next.js 使用率第一但满意度下滑。
+- **团队统一技术栈**：产品本身用 Next.js 的公司，营销页和博客共用组件库、设计系统和部署流程，通常不会为内容站多维护一套框架。
+- **动态需求**：登录态、个性化、站内嵌重交互的内容站，Astro 能做，但跨 island 共享状态不顺手。
+
+## 还不能下的结论
+
+- **新建内容站的实际份额**：没有可靠数据。下载量和 star 数都不能直接换算成"多少内容站选了谁"。
+- **收购后 Astro 的平台中立性**：官方承诺继续支持多平台部署，Astro 6 的开发服务器已经深度对接 Cloudflare 的 workerd 运行时。长期是否向自家平台倾斜，目前只能观察。
+- **Next.js 能否靠简化挽回内容站用户**：Next.js 16 的 Cache Components 是在往这个方向修，效果还看不出来。
+
+## 选型建议
+
+内容为主、交互点状分布的站选 Astro，文档站直接用 Starlight。已有 Next.js 应用且内容站要共用组件和登录态的，留在 Next.js。

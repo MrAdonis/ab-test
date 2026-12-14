@@ -1,0 +1,6 @@
+{
+ "labels": {"A": "pending", "B": "pass", "C": "pass", "D": "conflict", "E": "fail"},
+ "confidence_phrases": [],
+ "quotes_evidence": 1,
+ "evidence_typed": 1
+}

@@ -1,0 +1,1 @@
+{"verdict":1,"verdict_quote":"选 SQLite(开 WAL 模式)。你描述的负载下 Postgres 的优势用不上,它的运维成本却要实打实地付。","reasons":1,"open_ending":0,"unknowns_stated":1}

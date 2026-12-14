@@ -1,0 +1,1 @@
+{"verdict": 1, "verdict_quote": "纯内容站这块 Astro 会赢新项目，而且已经在赢；Next.js 守得住的只有\"挂在 React 产品旁边的营销页\"。", "reasons": 1, "open_ending": 0, "unknowns_stated": 1}

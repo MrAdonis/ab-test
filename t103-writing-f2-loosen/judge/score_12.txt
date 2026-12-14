@@ -1,0 +1,1 @@
+{"verdict":1,"verdict_quote":"判断：这个赛道两年内会继续分化。「一个提示词加一层界面」的通用型小工具基本没有活路，垂直工作流型的还能做，但瓶颈从「做出来」转到了「卖出去」。","reasons":1,"open_ending":0,"unknowns_stated":1}

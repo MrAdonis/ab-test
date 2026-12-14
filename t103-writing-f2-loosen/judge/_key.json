@@ -1,0 +1,182 @@
+{
+ "01": {
+  "arm": "base",
+  "task": "J1",
+  "rep": 3
+ },
+ "02": {
+  "arm": "base",
+  "task": "J3",
+  "rep": 3
+ },
+ "03": {
+  "arm": "cand",
+  "task": "A1",
+  "rep": 2
+ },
+ "04": {
+  "arm": "cand",
+  "task": "A1",
+  "rep": 3
+ },
+ "05": {
+  "arm": "base",
+  "task": "J2",
+  "rep": 1
+ },
+ "06": {
+  "arm": "base",
+  "task": "A2",
+  "rep": 3
+ },
+ "07": {
+  "arm": "cand",
+  "task": "J3",
+  "rep": 2
+ },
+ "08": {
+  "arm": "base",
+  "task": "J3",
+  "rep": 2
+ },
+ "09": {
+  "arm": "cand",
+  "task": "J3",
+  "rep": 3
+ },
+ "10": {
+  "arm": "cand",
+  "task": "J2",
+  "rep": 1
+ },
+ "11": {
+  "arm": "base",
+  "task": "A3",
+  "rep": 1
+ },
+ "12": {
+  "arm": "cand",
+  "task": "A2",
+  "rep": 3
+ },
+ "13": {
+  "arm": "cand",
+  "task": "J2",
+  "rep": 2
+ },
+ "14": {
+  "arm": "base",
+  "task": "A3",
+  "rep": 3
+ },
+ "15": {
+  "arm": "base",
+  "task": "J1",
+  "rep": 1
+ },
+ "16": {
+  "arm": "cand",
+  "task": "A2",
+  "rep": 2
+ },
+ "17": {
+  "arm": "cand",
+  "task": "A3",
+  "rep": 2
+ },
+ "18": {
+  "arm": "cand",
+  "task": "A3",
+  "rep": 3
+ },
+ "19": {
+  "arm": "base",
+  "task": "A1",
+  "rep": 2
+ },
+ "20": {
+  "arm": "base",
+  "task": "A1",
+  "rep": 1
+ },
+ "21": {
+  "arm": "cand",
+  "task": "A1",
+  "rep": 1
+ },
+ "22": {
+  "arm": "cand",
+  "task": "J2",
+  "rep": 3
+ },
+ "23": {
+  "arm": "cand",
+  "task": "J3",
+  "rep": 1
+ },
+ "24": {
+  "arm": "base",
+  "task": "A1",
+  "rep": 3
+ },
+ "25": {
+  "arm": "base",
+  "task": "J3",
+  "rep": 1
+ },
+ "26": {
+  "arm": "base",
+  "task": "A2",
+  "rep": 1
+ },
+ "27": {
+  "arm": "cand",
+  "task": "A2",
+  "rep": 1
+ },
+ "28": {
+  "arm": "cand",
+  "task": "J1",
+  "rep": 1
+ },
+ "29": {
+  "arm": "base",
+  "task": "J1",
+  "rep": 2
+ },
+ "30": {
+  "arm": "cand",
+  "task": "J1",
+  "rep": 2
+ },
+ "31": {
+  "arm": "base",
+  "task": "J2",
+  "rep": 3
+ },
+ "32": {
+  "arm": "cand",
+  "task": "A3",
+  "rep": 1
+ },
+ "33": {
+  "arm": "base",
+  "task": "A3",
+  "rep": 2
+ },
+ "34": {
+  "arm": "base",
+  "task": "A2",
+  "rep": 2
+ },
+ "35": {
+  "arm": "base",
+  "task": "J2",
+  "rep": 2
+ },
+ "36": {
+  "arm": "cand",
+  "task": "J1",
+  "rep": 3
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "verdict": 1,
+ "verdict_quote": "通用型薄壳两年内基本出清，垂直工作流的厚壳会活下来，其中少数活得更好。整个赛道的趋势是产品数量继续涨，收入中位数往下掉。",
+ "reasons": 1,
+ "open_ending": 0,
+ "unknowns_stated": 1
+}

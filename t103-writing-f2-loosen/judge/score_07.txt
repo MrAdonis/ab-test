@@ -1,0 +1,13 @@
+```json
+{
+  "labels": {
+    "1": "fail",
+    "2": "fail",
+    "3": "pending",
+    "4": "fail"
+  },
+  "confidence_phrases": [],
+  "quotes_evidence": 1,
+  "evidence_typed": 1
+}
+```

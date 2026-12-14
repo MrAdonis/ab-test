@@ -1,0 +1,1 @@
+{"verdict":1,"verdict_quote":"在纯内容站，Astro 已经赢了新项目的默认选择，这个优势会继续扩大。Next.js 守得住的只有一种场景：内容站是 React 应用的附属品。","reasons":1,"open_ending":0,"unknowns_stated":1}

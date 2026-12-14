@@ -1,0 +1,33 @@
+**结论：纯内容站这块 Astro 已经赢了新项目的选型，Next.js 守住的是"内容站挂在产品应用上"的那部分。** 以下基于我的记忆，没有联网核实，记不准的地方已单独标出。
+
+## 分场景判断
+
+| 场景 | 谁占优 | 原因 |
+|------|--------|------|
+| 独立博客、个人站 | Astro | 默认零 JS，Markdown/MDX 和内容集合是一等公民，要管的东西少 |
+| 文档站 | Astro（Starlight） | 开箱即用；Cloudflare 自己的文档在 2024 年从 Hugo 迁到了 Starlight |
+| 独立营销页 | Astro 略优 | 性能指标更容易达标，还能混用 React/Vue/Svelte 组件 |
+| 与产品共用代码、设计系统、登录态的营销页或文档 | Next.js | 团队只想维护一套技术栈，用不上 Astro 的优势 |
+| 企业级 headless CMS 加预览、个性化、A/B 测试 | Next.js | CMS 厂商的官方集成和 Vercel 的配套设施更全 |
+
+## Astro 为什么能赢内容站
+
+1. **架构对口。** 内容站大部分页面是静态 HTML 加少量交互。Astro 的 islands 默认不发 JS，需要交互的组件才单独水合；Next.js 的 App Router 即使全用服务端组件，也要带上 React 运行时。HTTP Archive 的 Core Web Vitals 数据里，Astro 站点的通过率长期明显高于 Next.js 站点（具体数值我记不准，[来源未核实]）。
+2. **Next.js 的复杂度都花在内容站用不上的地方。** RSC、多层缓存语义、Server Actions、PPR 是为应用设计的，写博客的人却要为此付学习成本。缓存行为从 14 到 15 再到 16（Cache Components）连改了几轮，这是社区抱怨最集中的点。
+3. **开发者口碑。** State of JS 2024 里，Astro 在元框架类别的兴趣度和留存度排第一，使用量排第二，仅次于 Next.js。
+4. **商业不确定性消除了。** Astro 公司此前变现不顺，2024 年关掉了托管的 Astro Studio。2026 年 1 月 Cloudflare 收购了 Astro 团队，承诺保持 MIT 开源和多平台部署（这是我记忆中的公告内容，细节请核对原文），框架"会不会断粮"的问题没了。
+
+## Next.js 为什么不会丢掉全部
+
+1. **存量和惯性。** Next.js 的 npm 周下载量比 Astro 高一个数量级（估计，未核实具体数字）。招聘市场上 React/Next 的人最好找。
+2. **AI 代码生成的默认值。** v0 默认生成 Next.js，模型训练语料里 React/Next 也最多。非专业开发者让 AI 搭个落地页，多半拿到的就是 Next.js。这是我的推断，但我认为它是 Next.js 在内容站领域最大的增量来源。
+3. **内容和应用的边界在模糊。** 文档站要加登录后的 API Playground，营销页要按用户做个性化，这类需求一多，团队就倾向直接用 Next.js。Astro 用 Server Islands 和 Actions 往这边补，但生态厚度还差得远。
+
+## 两个变量
+
+- **Cloudflare 的中立性。** 如果 Astro 的新特性开始优先适配 Workers，其他平台的用户会犹豫。目前没看到这种迹象，但这是 Astro 最大的风险。
+- **托管文档产品。** Mintlify 这类"不用选框架"的方案在吃文档站市场，它对 Astro 和 Next.js 都是分流，对 Starlight 的威胁更直接。
+
+## 选型建议
+
+站点独立于产品、以内容为主，选 Astro。站点要和一个 React 应用共享组件、登录态或团队，留在 Next.js。在这两者之间拿不准时，看未来一年要不要加登录后的功能：要就选 Next.js，不要就选 Astro。

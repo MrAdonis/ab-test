@@ -1,0 +1,1 @@
+{"verdict":1,"verdict_quote":"纯内容站这块 Astro 已经赢了新项目的选型，Next.js 守住的是\"内容站挂在产品应用上\"的那部分。","reasons":1,"open_ending":0,"unknowns_stated":1}

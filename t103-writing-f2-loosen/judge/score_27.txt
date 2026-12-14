@@ -1,0 +1,1 @@
+{"verdict":1,"verdict_quote":"判断：通用薄壳继续死，垂直小工具能活，但\"一个 prompt + 订阅页\"就能收钱的窗口已经关了。","reasons":1,"open_ending":0,"unknowns_stated":1}

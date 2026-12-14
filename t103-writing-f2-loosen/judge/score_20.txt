@@ -1,0 +1,1 @@
+{"verdict": 1, "verdict_quote": "选 SQLite。你的负载离它的上限很远，决定性因素是没有专职运维。", "reasons": 1, "open_ending": 0, "unknowns_stated": 0}

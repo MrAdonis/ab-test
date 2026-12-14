@@ -1,0 +1,7 @@
+{
+ "verdict": 1,
+ "verdict_quote": "通用型套壳会在两年内基本失去独立生存空间，垂直工作流型套壳能活，但会变成一门普通的小软件生意，红利期已经结束。",
+ "reasons": 1,
+ "open_ending": 0,
+ "unknowns_stated": 1
+}

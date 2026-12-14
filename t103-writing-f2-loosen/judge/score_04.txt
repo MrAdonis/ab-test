@@ -1,0 +1,1 @@
+{"verdict":1,"verdict_quote":"选 SQLite。你描述的负载离它的上限还很远，而\"没有专职运维\"这一条对 Postgres 最不利。","reasons":1,"open_ending":0,"unknowns_stated":1}

@@ -1,0 +1,7 @@
+{
+ "verdict": 1,
+ "verdict_quote": "通用型套壳两年内基本没有独立开发者的位置，窄场景套壳还能活，但瓶颈会从\"做出来\"转到\"卖出去\"。",
+ "reasons": 1,
+ "open_ending": 0,
+ "unknowns_stated": 1
+}

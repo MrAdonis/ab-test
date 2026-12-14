@@ -1,0 +1,1 @@
+{"verdict":1,"verdict_quote":"选 SQLite(开 WAL 模式)。你这个负载离它的上限差几个数量级,而没有专职运维这一条对 Postgres 最不利。","reasons":1,"open_ending":0,"unknowns_stated":1}

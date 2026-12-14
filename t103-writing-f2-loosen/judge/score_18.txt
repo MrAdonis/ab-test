@@ -1,0 +1,7 @@
+{
+ "verdict": 1,
+ "verdict_quote": "新建的纯内容站，Astro 已是默认选项；Next.js 在内容站的存量主要靠「公司产品本来就是 Next」的惯性。",
+ "reasons": 1,
+ "open_ending": 0,
+ "unknowns_stated": 1
+}

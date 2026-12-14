@@ -1,0 +1,7 @@
+{
+ "verdict": 1,
+ "verdict_quote": "纯内容站的新项目，Astro 已经是更合理的默认选项；Next.js 守住的是\"内容站挂在应用旁边\"的场景。",
+ "reasons": 1,
+ "open_ending": 0,
+ "unknowns_stated": 1
+}

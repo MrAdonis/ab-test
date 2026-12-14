@@ -1,0 +1,1 @@
+{"verdict":1,"verdict_quote":"新建的纯内容站，Astro 已经是开发者圈的默认选项；Next.js 在这块的份额主要靠存量和\"顺手\"维持，靠的已不是产品力。","reasons":1,"open_ending":0,"unknowns_stated":1}
